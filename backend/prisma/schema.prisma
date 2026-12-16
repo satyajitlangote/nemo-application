@@ -1,0 +1,187 @@
+// Nemo data model.
+// Every child row cascades when its owner is deleted, and every query in the
+// app is filtered by the logged-in user id.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  financialProfile     FinancialProfile?
+  incomeSources        IncomeSource[]
+  transactions         Transaction[]
+  budgets              Budget[]
+  savingsGoals         SavingsGoal[]
+  savingsContributions SavingsContribution[]
+  bankStatements       BankStatement[]
+  conversations        Conversation[]
+  notificationSetting  NotificationSetting?
+}
+
+// The numbers typed during onboarding. Only used as a fallback when a month
+// has no confirmed transactions of that kind.
+model FinancialProfile {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currency             String   @default("INR")
+  monthlyIncomePaise   Int
+  monthlyExpensePaise  Int
+  incomeFrequency      String   @default("MONTHLY")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model IncomeSource {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  amountPaise Int
+  frequency   String   @default("MONTHLY") // WEEKLY | FORTNIGHTLY | MONTHLY | YEARLY
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+model Transaction {
+  id              String         @id @default(cuid())
+  userId          String
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  incomeSourceId  String?
+  incomeSource    IncomeSource?  @relation(fields: [incomeSourceId], references: [id], onDelete: SetNull)
+  bankStatementId String?
+  bankStatement   BankStatement? @relation(fields: [bankStatementId], references: [id], onDelete: SetNull)
+  type            String // "INCOME" | "EXPENSE"
+  category        String
+  amountPaise     Int
+  note            String?
+  occurredOn      DateTime       @db.Date
+  status          String         @default("CONFIRMED") // CONFIRMED | PENDING
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([userId, occurredOn])
+  @@index([userId, type])
+}
+
+model Budget {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   String
+  limitPaise Int
+  month      String // "YYYY-MM"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, category, month])
+  @@index([userId, month])
+}
+
+model SavingsGoal {
+  id                       String   @id @default(cuid())
+  userId                   String
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                     String
+  targetPaise              Int
+  monthlyContributionPaise Int
+  targetMonth              String? // "YYYY-MM", optional deadline
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  contributions SavingsContribution[]
+
+  @@index([userId])
+}
+
+// Kept separate from Transaction so a contribution is never also counted as an
+// expense.
+model SavingsContribution {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId      String
+  goal        SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  amountPaise Int
+  month       String // "YYYY-MM"
+  createdAt   DateTime    @default(now())
+
+  @@index([userId, month])
+  @@index([goalId])
+}
+
+model BankStatement {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName    String
+  bankName    String?
+  periodStart DateTime? @db.Date
+  periodEnd   DateTime? @db.Date
+  status      String    @default("UPLOADED") // UPLOADED | PARSING | PARSED | FAILED
+  createdAt   DateTime  @default(now())
+
+  transactions Transaction[]
+
+  @@index([userId, createdAt])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages Message[]
+
+  @@index([userId, updatedAt])
+}
+
+// Messages are reached through their conversation, which already carries the
+// owner, so a lookup is always filtered by userId.
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // "USER" | "ASSISTANT"
+  content        String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model NotificationSetting {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weeklySummaryEnabled Boolean  @default(true)
+  budgetAlertsEnabled  Boolean  @default(true)
+  goalRemindersEnabled Boolean  @default(true)
+  quietHoursStart      String? // "HH:mm"
+  quietHoursEnd        String? // "HH:mm"
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([userId])
+}
