@@ -16,22 +16,28 @@ import { LoginFormValues, loginSchema } from "../validation/authSchemas";
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
 export function LoginScreen({ navigation }: Props) {
-  const { signIn } = useAuth();
+  const { signIn, sessionNotice, dismissNotice } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
 
   const { control, handleSubmit, formState } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
+    mode: "onTouched",
     defaultValues: { email: "", password: "" },
   });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
+    dismissNotice();
     try {
       await signIn(values);
     } catch (cause) {
       setFormError(readErrorMessage(cause));
     }
   });
+
+  // An expired token is explained once, above the form, instead of silently
+  // bouncing the user back to this screen.
+  const notice = sessionNotice ?? formError;
 
   return (
     <Screen
@@ -53,7 +59,7 @@ export function LoginScreen({ navigation }: Props) {
         <Text style={styles.tagline}>Your money, explained in plain English.</Text>
       </View>
 
-      {formError ? <InlineError message={formError} /> : null}
+      {notice ? <InlineError message={notice} /> : null}
 
       <Controller
         control={control}

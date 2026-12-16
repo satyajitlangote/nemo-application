@@ -21,6 +21,7 @@ export function RegisterScreen({ navigation }: Props) {
 
   const { control, handleSubmit, formState } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
+    mode: "onTouched",
     defaultValues: { name: "", email: "", password: "" },
   });
 

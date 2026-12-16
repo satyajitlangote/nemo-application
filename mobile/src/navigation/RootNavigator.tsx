@@ -1,6 +1,8 @@
 import { DefaultTheme, NavigationContainer, Theme } from "@react-navigation/native";
-import { Loading } from "../components/Loading";
+import { AnimatedSplash } from "../components/AnimatedSplash";
 import { useAuth } from "../hooks/useAuth";
+import { IntroScreen } from "../screens/IntroScreen";
+import { ProfileSetupScreen } from "../screens/ProfileSetupScreen";
 import { colors } from "../theme/theme";
 import { AppStack } from "./AppStack";
 import { AuthStack } from "./AuthStack";
@@ -17,11 +19,23 @@ const navigationTheme: Theme = {
   },
 };
 
+/**
+ * Order matters: the splash covers the local flag read and the session check,
+ * the intro runs exactly once, and profile setup gates the private app.
+ */
 export function RootNavigator() {
-  const { status } = useAuth();
+  const { status, introSeen, needsProfileSetup } = useAuth();
 
   if (status === "checking") {
-    return <Loading message="Opening Nemo…" />;
+    return <AnimatedSplash />;
+  }
+
+  if (!introSeen) {
+    return <IntroScreen />;
+  }
+
+  if (status === "signedIn" && needsProfileSetup) {
+    return <ProfileSetupScreen />;
   }
 
   return (

@@ -20,7 +20,14 @@ export function SegmentedTabs<T extends string>({ options, value, onChange }: Se
             onPress={() => onChange(option)}
             style={[styles.segment, isActive && styles.segmentActive]}
           >
-            <Text style={[styles.label, isActive && styles.labelActive]}>{option}</Text>
+            <Text
+              style={[styles.label, isActive && styles.labelActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              {option}
+            </Text>
           </Pressable>
         );
       })}

@@ -1,0 +1,88 @@
+import { StyleSheet } from "react-native";
+import { colors, fontFamilies, fontSizes, radius, shadows, spacing } from "../../theme/theme";
+
+/** Shared shapes for the code-drawn intro illustrations. */
+export const slideArtStyles = StyleSheet.create({
+  stack: { gap: spacing.md, alignItems: "center" },
+  balanceCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    backgroundColor: colors.primaryDark,
+    borderRadius: radius.card,
+    padding: spacing.lg,
+    width: 200,
+    ...shadows.soft,
+  },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary },
+  balanceText: { flex: 1, gap: spacing.xs },
+  statRow: { flexDirection: "row", gap: spacing.md },
+  statCard: {
+    width: 92,
+    gap: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    padding: spacing.md,
+    ...shadows.soft,
+  },
+  ringCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    padding: spacing.lg,
+    ...shadows.soft,
+  },
+  ringValue: { fontFamily: fontFamilies.bold, fontSize: fontSizes.md, color: colors.primary },
+  ringLegend: { width: 72, gap: spacing.sm },
+  barTrack: {
+    width: 200,
+    height: 10,
+    borderRadius: radius.pill,
+    backgroundColor: "rgba(255,255,255,0.28)",
+    overflow: "hidden",
+  },
+  barFill: { height: "100%", borderRadius: radius.pill },
+  bubble: { width: 180, gap: spacing.sm, borderRadius: radius.card, padding: spacing.md },
+  bubbleIncoming: { backgroundColor: colors.surface, alignSelf: "flex-start" },
+  bubbleOutgoing: { backgroundColor: colors.primary, alignSelf: "flex-end" },
+  sparkRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  spark: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sparkLabel: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: fontSizes.sm,
+    color: colors.textOnPrimary,
+  },
+  line: {
+    height: 10,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceAlt,
+    width: "100%",
+  },
+  lineShort: {
+    height: 10,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceAlt,
+    width: "55%",
+  },
+  lineAmount: {
+    height: 18,
+    borderRadius: radius.pill,
+    backgroundColor: "rgba(255,255,255,0.85)",
+    width: "70%",
+  },
+  lineAmountSmall: {
+    height: 14,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceAlt,
+    width: "75%",
+  },
+});

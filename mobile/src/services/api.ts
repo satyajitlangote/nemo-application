@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { readToken } from "./token";
+import { clearToken, readToken } from "./token";
 
 // On the Android emulator the host machine is 10.0.2.2, not 127.0.0.1.
 // Set EXPO_PUBLIC_API_URL in .env to point somewhere else.
@@ -17,6 +17,14 @@ export class ApiError extends Error {
   }
 }
 
+/** Thrown when the stored token is no longer accepted by the API. */
+export class SessionExpiredError extends ApiError {
+  constructor() {
+    super("Your session expired. Please sign in again.", 401);
+    this.name = "SessionExpiredError";
+  }
+}
+
 /** The message a screen should show for anything that was thrown. */
 export function readErrorMessage(cause: unknown): string {
   if (cause instanceof ApiError) return cause.message;
@@ -28,17 +36,38 @@ type RequestOptions = {
   body?: unknown;
 };
 
+// Signing in and signing up are allowed to answer 401; that is a wrong
+// password, not a dead session.
+function isAuthAttempt(path: string): boolean {
+  return path.startsWith("/api/auth/login") || path.startsWith("/api/auth/register");
+}
+
+async function callApi(path: string, options: RequestOptions, token: string | null): Promise<Response> {
+  try {
+    return await fetch(`${BASE_URL}${path}`, {
+      method: options.method ?? "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    });
+  } catch {
+    // fetch only rejects for transport problems, never for an HTTP status.
+    throw new ApiError("Can't reach Nemo. Check your connection.", 0);
+  }
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const token = await readToken();
+  const response = await callApi(path, options, token);
 
-  const response = await fetch(`${BASE_URL}${path}`, {
-    method: options.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
+  // A rejected token means the session is over: drop it so the next launch
+  // does not retry with the same dead credentials.
+  if (response.status === 401 && token && !isAuthAttempt(path)) {
+    await clearToken();
+    throw new SessionExpiredError();
+  }
 
   const payload = (await response.json().catch(() => null)) as { error?: string } | null;
 
