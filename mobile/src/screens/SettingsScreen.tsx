@@ -5,6 +5,7 @@ import { BlueHeader } from "../components/BlueHeader";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
 import { useAuth } from "../hooks/useAuth";
+import { useOnboarding } from "../hooks/onboarding-context";
 import { TabScreenProps } from "../navigation/types";
 import { colors, fontFamilies, fontSizes, spacing, touchTarget } from "../theme/theme";
 
@@ -12,6 +13,7 @@ type Props = TabScreenProps<"Settings">;
 
 export function SettingsScreen({ navigation }: Props) {
   const { user, signOut } = useAuth();
+  const { reopen } = useOnboarding();
 
   const confirmSignOut = () => {
     Alert.alert("Sign out?", "You will need your email and password to come back.", [
@@ -31,6 +33,7 @@ export function SettingsScreen({ navigation }: Props) {
         </Card>
 
         <Card style={styles.rows}>
+          <SettingRow icon="list-outline" label="Review your setup" onPress={reopen} />
           <SettingRow icon="notifications-outline" label="Notifications" />
           <SettingRow icon="cash-outline" label="Currency" value="INR" />
           <SettingRow

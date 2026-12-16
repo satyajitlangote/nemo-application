@@ -20,6 +20,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   financialProfile     FinancialProfile?
+  onboarding           Onboarding?
   incomeSources        IncomeSource[]
   transactions         Transaction[]
   budgets              Budget[]
@@ -31,17 +32,33 @@ model User {
 }
 
 // The numbers typed during onboarding. Only used as a fallback when a month
-// has no confirmed transactions of that kind.
+// has no confirmed transactions of that kind. Null means "the user told us
+// nothing about this", never zero.
 model FinancialProfile {
   id                   String   @id @default(cuid())
   userId               String   @unique
   user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   currency             String   @default("INR")
-  monthlyIncomePaise   Int
-  monthlyExpensePaise  Int
+  monthlyIncomePaise   Int?
+  monthlyExpensePaise  Int?
   incomeFrequency      String   @default("MONTHLY")
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// Answers from the guided onboarding flow, saved one section at a time.
+// Money inside `answers` is stored in paise; a null field means unknown.
+model Onboarding {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers           Json      @default("{}")
+  completedSections String[]  @default([])
+  completedAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   @@index([userId])
 }

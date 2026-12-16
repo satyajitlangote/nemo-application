@@ -3,7 +3,7 @@ import express from "express";
 import { sendUnknownError } from "./lib/error-handler.js";
 import { sendError } from "./lib/http.js";
 import { authRouter } from "./routes/auth.routes.js";
-import { profileRouter } from "./routes/profile.routes.js";
+import { onboardingRouter } from "./routes/onboarding.routes.js";
 
 export function createApp() {
   const app = express();
@@ -16,7 +16,7 @@ export function createApp() {
   });
 
   app.use("/api/auth", authRouter);
-  app.use("/api/profile", profileRouter);
+  app.use("/api/onboarding", onboardingRouter);
 
   app.use((_request, response) => {
     sendError(response, 404, "Route not found.");

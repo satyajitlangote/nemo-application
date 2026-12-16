@@ -32,6 +32,15 @@ export function formatInrCompact(paise: number): string {
   return formatInr(paise);
 }
 
+/** Rupee text from an input, e.g. "45000" -> "₹45,000"; blank -> null. */
+export function formatRupeesInput(text: string): string | null {
+  const trimmed = text.trim();
+  if (trimmed === "") return null;
+  const value = Number(trimmed);
+  if (!Number.isFinite(value)) return null;
+  return formatInrWhole(Math.round(value * 100));
+}
+
 /** Turns "2026-12" into "Dec 2026" for month pickers and headers. */
 export function formatMonth(month: string): string {
   const [year, monthNumber] = month.split("-");

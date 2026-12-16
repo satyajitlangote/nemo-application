@@ -1,11 +1,13 @@
 import { DefaultTheme, NavigationContainer, Theme } from "@react-navigation/native";
 import { AnimatedSplash } from "../components/AnimatedSplash";
+import { SetupUnavailable } from "../components/onboarding/SetupUnavailable";
 import { useAuth } from "../hooks/useAuth";
+import { useOnboarding } from "../hooks/onboarding-context";
 import { IntroScreen } from "../screens/IntroScreen";
-import { ProfileSetupScreen } from "../screens/ProfileSetupScreen";
 import { colors } from "../theme/theme";
 import { AppStack } from "./AppStack";
 import { AuthStack } from "./AuthStack";
+import { OnboardingStack } from "./OnboardingStack";
 
 const navigationTheme: Theme = {
   ...DefaultTheme,
@@ -21,12 +23,13 @@ const navigationTheme: Theme = {
 
 /**
  * Order matters: the splash covers the local flag read and the session check,
- * the intro runs exactly once, and profile setup gates the private app.
+ * the intro runs exactly once, then guided onboarding gates the private app.
  */
 export function RootNavigator() {
-  const { status, introSeen, needsProfileSetup } = useAuth();
+  const { status, introSeen } = useAuth();
+  const { status: onboardingStatus, completedAt, reviewing } = useOnboarding();
 
-  if (status === "checking") {
+  if (status === "checking" || (status === "signedIn" && onboardingStatus === "loading")) {
     return <AnimatedSplash />;
   }
 
@@ -34,13 +37,19 @@ export function RootNavigator() {
     return <IntroScreen />;
   }
 
-  if (status === "signedIn" && needsProfileSetup) {
-    return <ProfileSetupScreen />;
+  if (status === "signedIn" && onboardingStatus === "error") {
+    return <SetupUnavailable />;
   }
+
+  const needsOnboarding = status === "signedIn" && (completedAt === null || reviewing);
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      {status === "signedIn" ? <AppStack /> : <AuthStack />}
+      {status === "signedIn" ? (
+        needsOnboarding ? <OnboardingStack /> : <AppStack />
+      ) : (
+        <AuthStack />
+      )}
     </NavigationContainer>
   );
 }

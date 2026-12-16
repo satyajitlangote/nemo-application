@@ -27,6 +27,17 @@ export type AppStackScreenProps<T extends keyof AppStackParamList> = NativeStack
   T
 >;
 
+export type OnboardingParamList = {
+  Personal: undefined;
+  Income: undefined;
+  Expenses: undefined;
+  Financial: undefined;
+  Goals: undefined;
+  Challenges: undefined;
+  Statement: undefined;
+  Review: undefined;
+};
+
 /** Lets a tab screen push a screen that lives on the stack above the tabs. */
 export type TabScreenProps<T extends keyof MainTabParamList> = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, T>,
