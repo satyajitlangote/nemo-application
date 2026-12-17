@@ -1,5 +1,13 @@
-import { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ReactNode, RefObject } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { Edge, SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing } from "../theme/theme";
 
@@ -18,6 +26,8 @@ type ScreenProps = {
   refreshing?: boolean;
   /** Called on a pull-down; pair with refreshing so the spinner tracks it. */
   onRefresh?: () => void;
+  /** Reach the scroll area, e.g. a chat scrolling to the newest message. */
+  scrollRef?: RefObject<ScrollViewInstance | null>;
 };
 
 export function Screen({
@@ -29,9 +39,11 @@ export function Screen({
   edges = ["top", "left", "right", "bottom"],
   refreshing = false,
   onRefresh,
+  scrollRef,
 }: ScreenProps) {
   const content = scroll ? (
     <ScrollView
+      ref={scrollRef}
       contentContainerStyle={[padded ? styles.padded : null, onRefresh ? styles.grow : null]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
@@ -60,7 +72,11 @@ export function Screen({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         {content}
-        {overlay ? <View style={styles.overlay} pointerEvents="box-none">{overlay}</View> : null}
+        {overlay ? (
+          <View style={styles.overlay} pointerEvents="box-none">
+            {overlay}
+          </View>
+        ) : null}
         {footer ? <View style={styles.footer}>{footer}</View> : null}
       </KeyboardAvoidingView>
     </SafeAreaView>

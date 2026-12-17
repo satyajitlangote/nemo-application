@@ -1,8 +1,9 @@
 import { env } from "../config.js";
+import { geminiAnswerText } from "../lib/gemini-envelope.js";
 import { StatementError, STATEMENT_MESSAGES } from "../lib/statement-error.js";
 import { geminiRowSchema, type GeminiRow } from "../validation/statement.schema.js";
 
-const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+export const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const MAX_PROMPT_CHARS = 30_000;
 const MAX_OUTPUT_TOKENS = 8192;
 const REQUEST_TIMEOUT_MS = 45_000;
@@ -82,19 +83,10 @@ function stripCodeFence(raw: string): string {
     .trim();
 }
 
-/** Unwraps the generateContent envelope down to the model's answer text. */
+/** The model's answer text, or the statement's own unavailable message. */
 function readAnswerText(envelope: string): string {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(envelope);
-  } catch {
-    throw new StatementError(STATEMENT_MESSAGES.aiUnavailable);
-  }
-  const root = parsed as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: unknown }> } }>;
-  };
-  const text = root?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (typeof text !== "string") throw new StatementError(STATEMENT_MESSAGES.aiUnavailable);
+  const text = geminiAnswerText(envelope);
+  if (text === null) throw new StatementError(STATEMENT_MESSAGES.aiUnavailable);
   return text;
 }
 

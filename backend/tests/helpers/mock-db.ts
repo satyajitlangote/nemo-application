@@ -12,6 +12,8 @@ export type Db = {
   budget: Row[];
   savingsGoal: Row[];
   savingsContribution: Row[];
+  conversation: Row[];
+  message: Row[];
 };
 
 export const db: Db = {
@@ -21,6 +23,8 @@ export const db: Db = {
   budget: [],
   savingsGoal: [],
   savingsContribution: [],
+  conversation: [],
+  message: [],
 };
 
 export function resetDb(): void {
@@ -42,8 +46,7 @@ function matches(row: Row, where: Where): boolean {
         const haystack = String(cell ?? "");
         const needle =
           condition.mode === "insensitive" ? condition.contains.toLowerCase() : condition.contains;
-        const compared =
-          condition.mode === "insensitive" ? haystack.toLowerCase() : haystack;
+        const compared = condition.mode === "insensitive" ? haystack.toLowerCase() : haystack;
         if (!compared.includes(needle)) return false;
       }
       const time = cell instanceof Date ? cell.getTime() : 0;
@@ -88,7 +91,10 @@ type FindArgs = { where?: Where; orderBy?: unknown; skip?: number; take?: number
 function makeModel(table: Row[], defaults: Partial<Row> = {}) {
   return {
     findMany: async (args: FindArgs = {}) => {
-      let rows = applyOrder(table.filter((row) => matches(row, args.where)), args.orderBy);
+      let rows = applyOrder(
+        table.filter((row) => matches(row, args.where)),
+        args.orderBy,
+      );
       if (args.skip) rows = rows.slice(args.skip);
       if (args.take !== undefined) rows = rows.slice(0, args.take);
       return rows.map((row) => ({ ...row }));
@@ -142,6 +148,8 @@ const models = {
   budget: makeModel(db.budget),
   savingsGoal: makeModel(db.savingsGoal),
   savingsContribution: makeModel(db.savingsContribution),
+  conversation: makeModel(db.conversation),
+  message: makeModel(db.message),
 };
 
 type PrismaMock = typeof models & {

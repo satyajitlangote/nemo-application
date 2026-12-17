@@ -73,7 +73,7 @@ export async function buildAiContext(userId: string, month: string): Promise<AiC
   };
 }
 
-async function loadGoals(userId: string): Promise<GoalContext[]> {
+export async function loadGoals(userId: string): Promise<GoalContext[]> {
   const [goals, contributions] = await Promise.all([
     prisma.savingsGoal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
     prisma.savingsContribution.findMany({
