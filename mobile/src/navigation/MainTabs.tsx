@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { BottomBar } from "../components/BottomBar";
-import { AssistantScreen } from "../screens/AssistantScreen";
+import { NemoScreen } from "../screens/NemoScreen";
 import { BudgetsScreen } from "../screens/BudgetsScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { MoneyScreen } from "../screens/MoneyScreen";
@@ -22,7 +22,7 @@ export function MainTabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Money" component={MoneyScreen} />
-      <Tab.Screen name="Assistant" component={AssistantScreen} />
+      <Tab.Screen name="Nemo" component={NemoScreen} />
       <Tab.Screen name="Budgets" component={BudgetsScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>

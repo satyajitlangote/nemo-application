@@ -46,7 +46,7 @@ type ConfirmedRow = { type: string; category: string; amountPaise: number };
 type BudgetRow = { id: string; category: string; limitPaise: number };
 
 /** The month as a half-open UTC range: [01..01 next month). */
-function monthRange(month: string): { start: Date; end: Date } {
+export function monthRange(month: string): { start: Date; end: Date } {
   const parts = month.split("-");
   const year = Number(parts[0]);
   const monthNumber = Number(parts[1]);

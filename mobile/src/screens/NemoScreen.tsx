@@ -4,10 +4,11 @@ import { EmptyState } from "../components/EmptyState";
 import { Screen } from "../components/Screen";
 import { colors, spacing } from "../theme/theme";
 
-export function AssistantScreen() {
+/** The centre tab: where the assistant lives once Gemini is wired in. */
+export function NemoScreen() {
   return (
     <Screen scroll padded={false} edges={["top", "left", "right"]}>
-      <BlueHeader title="Nemo AI" amountLabel="Ask anything about your money" />
+      <BlueHeader title="Nemo" amountLabel="Ask anything about your money" />
 
       <View style={styles.content}>
         <EmptyState
@@ -21,5 +22,10 @@ export function AssistantScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, paddingTop: spacing.xxxl, paddingBottom: spacing.xxxl, backgroundColor: colors.background },
+  content: {
+    padding: spacing.lg,
+    paddingTop: spacing.xxxl,
+    paddingBottom: spacing.xxxl,
+    backgroundColor: colors.background,
+  },
 });

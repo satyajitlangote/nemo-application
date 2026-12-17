@@ -18,7 +18,7 @@ export const BOTTOM_BAR_ITEMS: BottomBarItem[] = [
   { name: "Settings", label: "Settings", icon: "settings", iconOutline: "settings-outline" },
 ];
 
-export const NEMO_TAB = "Assistant";
+export const NEMO_TAB = "Nemo";
 
 type BottomBarProps = {
   activeName: string;

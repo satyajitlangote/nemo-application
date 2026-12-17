@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Edge, SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing } from "../theme/theme";
 
@@ -14,6 +14,10 @@ type ScreenProps = {
   /** Floating layer, e.g. the round add button. */
   overlay?: ReactNode;
   edges?: readonly Edge[];
+  /** Shows the pull-to-refresh spinner on a scrollable screen. */
+  refreshing?: boolean;
+  /** Called on a pull-down; pair with refreshing so the spinner tracks it. */
+  onRefresh?: () => void;
 };
 
 export function Screen({
@@ -23,13 +27,25 @@ export function Screen({
   footer,
   overlay,
   edges = ["top", "left", "right", "bottom"],
+  refreshing = false,
+  onRefresh,
 }: ScreenProps) {
   const content = scroll ? (
     <ScrollView
-      contentContainerStyle={[padded ? styles.padded : null]}
+      contentContainerStyle={[padded ? styles.padded : null, onRefresh ? styles.grow : null]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+          />
+        ) : undefined
+      }
     >
       {children}
     </ScrollView>
@@ -56,6 +72,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   plain: { flex: 1 },
   padded: { padding: spacing.lg, paddingBottom: spacing.xxxl },
+  // Lets a pull-to-refresh trigger even when the content fits on screen.
+  grow: { flexGrow: 1 },
   overlay: { ...StyleSheet.absoluteFill },
   footer: {
     padding: spacing.lg,

@@ -39,10 +39,6 @@ export type SampleBudget = {
 };
 
 export const sampleMonthSpendPaise = 3845000;
-export const sampleIncomePaise = 8500000;
-export const sampleExpensePaise = 4655000;
-export const sampleIncomeCount = 4;
-export const sampleExpenseCount = 12;
 
 export const sampleGoals: SampleGoal[] = [
   { id: "g1", name: "Emergency fund", icon: "shield-checkmark", color: "#2866FB", targetPaise: 30000000, progress: 0.65 },
@@ -70,7 +66,6 @@ export const sampleBudgets: SampleBudget[] = [
 
 export const sampleSpendLabels = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const sampleSpendValues = [12000, 18500, 15000, 22000, 19500, 31000, 24000, 27500, 26000];
-export const sampleTotalSpendingPaise = 19550000;
 
 export const sampleTopCategories = [
   { id: "c1", name: "Housing", icon: "home" as SampleIcon, color: "#2866FB", amountPaise: 1800000 },
