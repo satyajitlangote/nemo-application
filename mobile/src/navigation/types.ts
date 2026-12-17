@@ -1,6 +1,8 @@
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import { CompositeScreenProps, NavigatorScreenParams } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { IncomeSourceDto } from "../services/incomeSources";
+import type { TransactionDto } from "../services/transactions";
 
 export type AuthStackParamList = {
   Login: undefined;
@@ -18,7 +20,10 @@ export type MainTabParamList = {
 export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList>;
   Statistics: undefined;
-  AddExpense: undefined;
+  /** The list passes the row it wants edited; the button adds a new one. */
+  AddExpense: { transaction?: TransactionDto } | undefined;
+  /** Same shape: edit the tapped source, or add one when params are absent. */
+  IncomeSource: { incomeSource?: IncomeSourceDto } | undefined;
   UiKit: undefined;
 };
 

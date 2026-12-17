@@ -1,44 +1,92 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Button } from "../components/Button";
-import { CategoryIcon } from "../components/CategoryIcon";
+import { StyleSheet, Text, View } from "react-native";
 import { BlueHeader } from "../components/BlueHeader";
 import { Input } from "../components/Input";
+import { InlineError } from "../components/InlineError";
 import { Screen } from "../components/Screen";
-import { SectionHeader } from "../components/SectionHeader";
-import {
-  EXPENSE_CATEGORIES,
-  EXPENSE_CATEGORY_COLORS,
-  EXPENSE_CATEGORY_ICONS,
-} from "../constants/categories";
+import { CategoryPicker } from "../components/money/CategoryPicker";
+import { FormActions } from "../components/money/FormActions";
+import { isExpenseCategory } from "../constants/categories";
+import { useDeleteWithConfirm } from "../hooks/useDeleteWithConfirm";
+import { useMoneyMutations } from "../hooks/useMoneyMutations";
 import { AppStackScreenProps } from "../navigation/types";
-import { colors, fontFamilies, fontSizes, radius, spacing } from "../theme/theme";
+import { readErrorMessage } from "../services/api";
+import type { ExpenseInput } from "../services/transactions";
+import { formatInrWhole, paiseToInputValue, todayIso } from "../theme/format";
+import { colors, fontFamilies, fontSizes, spacing } from "../theme/theme";
 import { AddExpenseFormValues, addExpenseSchema } from "../validation/transactionSchemas";
 
 type Props = AppStackScreenProps<"AddExpense">;
 
-export function AddExpenseScreen({ navigation }: Props) {
+/** Creates an expense, or edits and deletes one the list opened for editing. */
+export function AddExpenseScreen({ navigation, route }: Props) {
+  const editing = route.params?.transaction;
+  const { createExpense, updateExpense, removeExpense } = useMoneyMutations();
+  const { deleting, error: deleteError, confirmDelete } = useDeleteWithConfirm(() =>
+    navigation.goBack(),
+  );
+  const [formError, setFormError] = useState<string | null>(null);
+  const errorMessage = formError ?? deleteError;
+
   const { control, handleSubmit, setValue, formState } = useForm<AddExpenseFormValues>({
     resolver: zodResolver(addExpenseSchema),
-    defaultValues: { amount: "", description: "", category: "Other" },
+    defaultValues: {
+      amount: editing ? paiseToInputValue(editing.amountPaise) : "",
+      description: editing?.note ?? "",
+      category: editing && isExpenseCategory(editing.category) ? editing.category : "Other",
+      date: editing?.occurredOn ?? todayIso(),
+    },
   });
 
   const selectedCategory = useWatch({ control, name: "category" });
 
-  // The transactions API lands in the next module; for now a valid form closes
-  // the sheet so the flow can be demoed end to end.
-  const onSubmit = handleSubmit(() => navigation.goBack());
+  const onSubmit = handleSubmit(async (values) => {
+    setFormError(null);
+    const input: ExpenseInput = {
+      amount: Number(values.amount),
+      category: values.category,
+      date: values.date,
+      description: values.description.trim(),
+    };
+    try {
+      if (editing) await updateExpense(editing.id, input);
+      else await createExpense(input);
+      navigation.goBack();
+    } catch (cause: unknown) {
+      setFormError(readErrorMessage(cause));
+    }
+  });
+
+  const confirmExpenseDelete = () => {
+    if (!editing) return;
+    confirmDelete(
+      "Delete expense?",
+      `This removes ${formatInrWhole(editing.amountPaise)} from your records.`,
+      () => removeExpense(editing.id),
+    );
+  };
 
   return (
     <Screen
       scroll
       padded={false}
-      footer={<Button label="Save expense" onPress={onSubmit} loading={formState.isSubmitting} />}
+      footer={
+        <FormActions
+          saveLabel={editing ? "Save changes" : "Save expense"}
+          saving={formState.isSubmitting}
+          onSave={onSubmit}
+          onDelete={editing ? confirmExpenseDelete : undefined}
+          deleting={deleting}
+        />
+      }
     >
-      <BlueHeader title="Add expense" onBack={() => navigation.goBack()} />
+      <BlueHeader title={editing ? "Edit expense" : "Add expense"} onBack={() => navigation.goBack()} />
 
       <View style={styles.content}>
+        {errorMessage ? <InlineError message={errorMessage} /> : null}
+
         <Controller
           control={control}
           name="amount"
@@ -58,6 +106,26 @@ export function AddExpenseScreen({ navigation }: Props) {
 
         <Controller
           control={control}
+          name="date"
+          render={({ field, fieldState }) => (
+            <View style={styles.dateField}>
+              <Input
+                label="Date"
+                placeholder="YYYY-MM-DD"
+                value={field.value}
+                onBlur={field.onBlur}
+                onChangeText={field.onChange}
+                ref={field.ref}
+                error={fieldState.error?.message}
+                autoCapitalize="none"
+              />
+              <Text style={styles.hint}>For example 2026-12-16</Text>
+            </View>
+          )}
+        />
+
+        <Controller
+          control={control}
           name="description"
           render={({ field, fieldState }) => (
             <Input
@@ -72,32 +140,11 @@ export function AddExpenseScreen({ navigation }: Props) {
           )}
         />
 
-        <SectionHeader title="Category" />
-        <View style={styles.grid}>
-          {EXPENSE_CATEGORIES.map((category) => {
-            const isSelected = category === selectedCategory;
-            return (
-              <Pressable
-                key={category}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => setValue("category", category, { shouldValidate: true })}
-                style={[styles.gridItem, isSelected && styles.gridItemSelected]}
-              >
-                <CategoryIcon
-                  icon={EXPENSE_CATEGORY_ICONS[category]}
-                  color={EXPENSE_CATEGORY_COLORS[category]}
-                />
-                <Text style={styles.gridLabel} numberOfLines={1}>
-                  {category}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        {formState.errors.category ? (
-          <Text style={styles.categoryError}>{formState.errors.category.message}</Text>
-        ) : null}
+        <CategoryPicker
+          value={selectedCategory}
+          error={formState.errors.category?.message}
+          onChange={(category) => setValue("category", category, { shouldValidate: true })}
+        />
       </View>
     </Screen>
   );
@@ -105,28 +152,6 @@ export function AddExpenseScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxxl },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: spacing.md,
-  },
-  gridItem: {
-    width: "31%",
-    alignItems: "center",
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  gridItemSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  gridLabel: {
-    fontFamily: fontFamilies.medium,
-    fontSize: fontSizes.xs,
-    color: colors.text,
-    textAlign: "center",
-  },
-  categoryError: { fontFamily: fontFamilies.regular, fontSize: fontSizes.xs, color: colors.expense },
+  dateField: { gap: spacing.xs },
+  hint: { fontFamily: fontFamilies.regular, fontSize: fontSizes.xs, color: colors.textFaint },
 });

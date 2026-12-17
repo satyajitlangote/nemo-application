@@ -6,14 +6,16 @@ type AddButtonProps = {
   onPress: () => void;
   /** Positioning styles, since this floats above screen content. */
   style?: ViewStyle;
+  /** What this screen's button adds, e.g. "income source". */
+  accessibilityLabel?: string;
 };
 
 /** Round blue + button used on Home and Money. */
-export function AddButton({ onPress, style }: AddButtonProps) {
+export function AddButton({ onPress, style, accessibilityLabel = "Add transaction" }: AddButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Add transaction"
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={({ pressed }) => [styles.button, style, pressed && styles.pressed]}
     >

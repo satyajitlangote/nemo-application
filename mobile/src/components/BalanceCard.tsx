@@ -5,11 +5,13 @@ import { colors, fontFamilies, fontSizes, radius, shadows, spacing, touchTarget 
 type BalanceCardProps = {
   label: string;
   amount: string;
+  /** Small note under the amount, e.g. "Estimate". */
+  hint?: string;
   onBellPress?: () => void;
 };
 
 /** Dark blue card with the Nemo avatar, the available balance and a bell. */
-export function BalanceCard({ label, amount, onBellPress }: BalanceCardProps) {
+export function BalanceCard({ label, amount, hint, onBellPress }: BalanceCardProps) {
   return (
     <View style={styles.card}>
       <View style={styles.avatar}>
@@ -19,6 +21,7 @@ export function BalanceCard({ label, amount, onBellPress }: BalanceCardProps) {
       <View style={styles.details}>
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.amount}>{amount}</Text>
+        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       </View>
 
       <Pressable
@@ -54,6 +57,7 @@ const styles = StyleSheet.create({
   details: { flex: 1, gap: 2 },
   label: { fontFamily: fontFamilies.regular, fontSize: fontSizes.xs, color: colors.textOnPrimary, opacity: 0.85 },
   amount: { fontFamily: fontFamilies.bold, fontSize: fontSizes.xl, color: colors.textOnPrimary },
+  hint: { fontFamily: fontFamilies.medium, fontSize: fontSizes.xs, color: colors.warningSoft },
   bell: {
     width: touchTarget,
     height: touchTarget,

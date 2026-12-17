@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CategoryIcon } from "./CategoryIcon";
 import { colors, fontFamilies, fontSizes, radius, shadows, spacing } from "../theme/theme";
 
@@ -11,6 +11,8 @@ type TransactionRowProps = {
   /** Already signed and formatted, e.g. "+₹1,200.00". */
   amountLabel: string;
   isIncome: boolean;
+  /** Opens the row for editing when given. */
+  onPress?: () => void;
 };
 
 export function TransactionRow({
@@ -20,9 +22,10 @@ export function TransactionRow({
   description,
   amountLabel,
   isIncome,
+  onPress,
 }: TransactionRowProps) {
-  return (
-    <View style={styles.row}>
+  const body = (
+    <>
       <CategoryIcon icon={icon} color={color} size={40} />
 
       <View style={styles.details}>
@@ -37,7 +40,21 @@ export function TransactionRow({
       <Text style={[styles.amount, { color: isIncome ? colors.income : colors.expense }]}>
         {amountLabel}
       </Text>
-    </View>
+    </>
+  );
+
+  if (!onPress) {
+    return <View style={styles.row}>{body}</View>;
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      {body}
+    </Pressable>
   );
 }
 
@@ -51,6 +68,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     ...shadows.soft,
   },
+  pressed: { opacity: 0.7 },
   details: { flex: 1, gap: 2 },
   category: { fontFamily: fontFamilies.regular, fontSize: fontSizes.xs, color: colors.textFaint },
   description: { fontFamily: fontFamilies.semibold, fontSize: fontSizes.md, color: colors.text },

@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 
-// Sample data used by the screens until the API modules land. Money is in
-// integer paise; the UI formats it as INR.
+// Sample data for the screens that are still mock-based (saving plans,
+// statistics, UI kit preview). Money is in integer paise; the UI formats
+// it as INR.
 
 export type SampleIcon = keyof typeof Ionicons.glyphMap;
 
@@ -37,7 +38,6 @@ export type SampleBudget = {
   remainingPaise: number;
 };
 
-export const sampleBalancePaise = 14250000;
 export const sampleMonthSpendPaise = 3845000;
 export const sampleIncomePaise = 8500000;
 export const sampleExpensePaise = 4655000;
@@ -67,12 +67,6 @@ export const sampleBudgets: SampleBudget[] = [
   { id: "b5", name: "Shopping", icon: "bag", color: "#F04438", spentPaise: 410000, limitPaise: 400000, progress: 1.025, remainingPaise: -10000 },
   { id: "b6", name: "Utilities", icon: "flash", color: "#00B8D9", spentPaise: 185000, limitPaise: 250000, progress: 0.74, remainingPaise: 65000 },
 ];
-
-// Aggregate budget figures, exactly as the API will send them.
-export const sampleBudgetSpentPaise = 3820000;
-export const sampleBudgetLimitPaise = 4450000;
-export const sampleBudgetProgress = 0.858;
-export const sampleBudgetRemainingPaise = 630000;
 
 export const sampleSpendLabels = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const sampleSpendValues = [12000, 18500, 15000, 22000, 19500, 31000, 24000, 27500, 26000];

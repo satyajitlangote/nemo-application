@@ -2,8 +2,12 @@ import cors from "cors";
 import express from "express";
 import { sendUnknownError } from "./lib/error-handler.js";
 import { sendError } from "./lib/http.js";
+import { aiContextRouter } from "./routes/ai-context.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
+import { incomeSourcesRouter } from "./routes/income-sources.routes.js";
 import { onboardingRouter } from "./routes/onboarding.routes.js";
+import { summaryRouter } from "./routes/summary.routes.js";
+import { transactionsRouter } from "./routes/transactions.routes.js";
 
 export function createApp() {
   const app = express();
@@ -17,6 +21,11 @@ export function createApp() {
 
   app.use("/api/auth", authRouter);
   app.use("/api/onboarding", onboardingRouter);
+  app.use("/api/transactions", transactionsRouter);
+  app.use("/api/income-sources", incomeSourcesRouter);
+  // Mounted at /api so one file can serve /summary and /budgets.
+  app.use("/api", summaryRouter);
+  app.use("/api/ai", aiContextRouter);
 
   app.use((_request, response) => {
     sendError(response, 404, "Route not found.");

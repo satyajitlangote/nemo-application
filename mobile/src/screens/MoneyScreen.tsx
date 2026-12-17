@@ -3,13 +3,13 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { AddButton } from "../components/AddButton";
 import { BlueHeader } from "../components/BlueHeader";
-import { EmptyState } from "../components/EmptyState";
 import { Screen } from "../components/Screen";
 import { SegmentedTabs } from "../components/SegmentedTabs";
-import { TransactionRow } from "../components/TransactionRow";
-import { sampleTransactions } from "../data/sample";
+import { ExpensesTab } from "../components/money/ExpensesTab";
+import { IncomeTab } from "../components/money/IncomeTab";
 import { TabScreenProps } from "../navigation/types";
-import { formatInrWhole } from "../theme/format";
+import type { IncomeSourceDto } from "../services/incomeSources";
+import type { TransactionDto } from "../services/transactions";
 import { colors, spacing } from "../theme/theme";
 
 type Props = TabScreenProps<"Money">;
@@ -17,17 +17,33 @@ type Props = TabScreenProps<"Money">;
 const TAB_OPTIONS = ["Expenses", "Income"] as const;
 type MoneyTab = (typeof TAB_OPTIONS)[number];
 
+/** Expenses and income sources, each with its own list and add flow. */
 export function MoneyScreen({ navigation }: Props) {
   const [tab, setTab] = useState<MoneyTab>("Expenses");
   const isIncomeTab = tab === "Income";
-  const visible = sampleTransactions.filter((transaction) => transaction.isIncome === isIncomeTab);
+
+  const addNew = () => {
+    if (isIncomeTab) navigation.navigate("IncomeSource");
+    else navigation.navigate("AddExpense");
+  };
+
+  const openExpense = (transaction: TransactionDto) =>
+    navigation.navigate("AddExpense", { transaction });
+
+  const openIncomeSource = (incomeSource: IncomeSourceDto) =>
+    navigation.navigate("IncomeSource", { incomeSource });
 
   return (
     <Screen
       scroll
       padded={false}
       edges={["top", "left", "right"]}
-      overlay={<AddButton onPress={() => navigation.navigate("AddExpense")} />}
+      overlay={
+        <AddButton
+          onPress={addNew}
+          accessibilityLabel={isIncomeTab ? "Add income source" : "Add expense"}
+        />
+      }
     >
       <BlueHeader
         title="Money"
@@ -45,27 +61,10 @@ export function MoneyScreen({ navigation }: Props) {
 
       <View style={styles.content}>
         <SegmentedTabs options={TAB_OPTIONS} value={tab} onChange={setTab} />
-
-        {visible.length === 0 ? (
-          <EmptyState
-            icon="receipt-outline"
-            title={`No ${tab.toLowerCase()} yet`}
-            message="Add one with the round button and it will show up here."
-          />
+        {isIncomeTab ? (
+          <IncomeTab onAdd={addNew} onEdit={openIncomeSource} />
         ) : (
-          <View style={styles.list}>
-            {visible.map((transaction) => (
-              <TransactionRow
-                key={transaction.id}
-                icon={transaction.icon}
-                color={transaction.color}
-                category={transaction.category}
-                description={transaction.description}
-                amountLabel={`${transaction.isIncome ? "+" : "-"}${formatInrWhole(transaction.amountPaise)}`}
-                isIncome={transaction.isIncome}
-              />
-            ))}
-          </View>
+          <ExpensesTab onEdit={openExpense} />
         )}
       </View>
     </Screen>
@@ -74,5 +73,4 @@ export function MoneyScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxxl },
-  list: { gap: spacing.md },
 });

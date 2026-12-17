@@ -41,6 +41,15 @@ export function formatRupeesInput(text: string): string | null {
   return formatInrWhole(Math.round(value * 100));
 }
 
+/**
+ * Integer paise back to the plain rupee text an amount field accepts,
+ * e.g. 125050 -> "1250.5". This is display round-tripping for editing;
+ * every calculation stays in the backend.
+ */
+export function paiseToInputValue(paise: number): string {
+  return String(paise / 100);
+}
+
 /** Turns "2026-12" into "Dec 2026" for month pickers and headers. */
 export function formatMonth(month: string): string {
   const [year, monthNumber] = month.split("-");
@@ -53,4 +62,20 @@ export function currentMonth(): string {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   return `${now.getFullYear()}-${month}`;
+}
+
+/** Today as YYYY-MM-DD in local time, for a new expense's date. */
+export function todayIso(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+/** "2026-12-16" -> "16 Dec", for transaction rows. */
+export function formatShortDate(iso: string): string {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const parts = iso.split("-");
+  const monthIndex = Number(parts[1]) - 1;
+  return `${Number(parts[2])} ${months[monthIndex] ?? ""}`;
 }
