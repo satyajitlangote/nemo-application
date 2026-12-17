@@ -21,7 +21,7 @@ export type TransactionType = "EXPENSE" | "INCOME";
 
 // Dates travel as YYYY-MM-DD. The check is a real calendar check, so
 // "2026-02-30" is rejected rather than silently rolled over.
-const isoDate = z
+export const isoDate = z
   .string()
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-16")
@@ -31,12 +31,15 @@ const isoDate = z
   }, "That date does not exist");
 
 // Money arrives in rupees; only money.service turns it into paise.
-const moneyRupees = z
+export const moneyRupees = z
   .number({ required_error: "Enter an amount", invalid_type_error: "Enter an amount" })
   .positive("Enter an amount greater than zero")
   .max(100_000_000, "That looks too large");
 
-const descriptionField = z.string().trim().max(120, "Keep the description under 120 characters");
+export const descriptionField = z
+  .string()
+  .trim()
+  .max(120, "Keep the description under 120 characters");
 
 const expenseCategory = z.enum(EXPENSE_CATEGORIES, {
   errorMap: () => ({ message: "Pick a category from the list." }),

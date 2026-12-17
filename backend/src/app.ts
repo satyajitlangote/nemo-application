@@ -8,6 +8,7 @@ import { budgetsRouter } from "./routes/budget.routes.js";
 import { goalsRouter } from "./routes/goal.routes.js";
 import { incomeSourcesRouter } from "./routes/income-sources.routes.js";
 import { onboardingRouter } from "./routes/onboarding.routes.js";
+import { statementRouter } from "./routes/statement.routes.js";
 import { summaryRouter } from "./routes/summary.routes.js";
 import { transactionsRouter } from "./routes/transactions.routes.js";
 
@@ -15,7 +16,8 @@ export function createApp() {
   const app = express();
 
   app.use(cors());
-  app.use(express.json());
+  // Statement reviews can carry hundreds of rows; the default 100 kb is tight.
+  app.use(express.json({ limit: "1mb" }));
 
   app.get("/health", (_request, response) => {
     response.json({ status: "ok" });
@@ -27,6 +29,7 @@ export function createApp() {
   app.use("/api/income-sources", incomeSourcesRouter);
   app.use("/api/budgets", budgetsRouter);
   app.use("/api/goals", goalsRouter);
+  app.use("/api/statements", statementRouter);
   // Mounted at /api so the summary path is /summary.
   app.use("/api", summaryRouter);
   app.use("/api/ai", aiContextRouter);
