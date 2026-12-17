@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useMemo } from "react";
 import {
   createIncomeSource as createIncomeSourceRequest,
   deleteIncomeSource as deleteIncomeSourceRequest,
@@ -7,13 +7,20 @@ import {
   type IncomeSourceInput,
 } from "../services/incomeSources";
 import {
+  createBudget as createBudgetRequest,
+  deleteBudget as deleteBudgetRequest,
+  updateBudget as updateBudgetRequest,
+  type BudgetInput,
+  type BudgetView,
+} from "../services/budgets";
+import {
   createExpense as createExpenseRequest,
   deleteTransaction as deleteTransactionRequest,
   updateTransaction as updateTransactionRequest,
   type ExpenseInput,
   type TransactionDto,
 } from "../services/transactions";
-import { useDataVersion } from "./data-version-context";
+import { useBumpedMutation } from "./useBumpedMutation";
 
 export type MoneyMutations = {
   createExpense: (input: ExpenseInput) => Promise<TransactionDto>;
@@ -22,6 +29,9 @@ export type MoneyMutations = {
   createIncomeSource: (input: IncomeSourceInput) => Promise<IncomeSourceDto>;
   updateIncomeSource: (id: string, input: Partial<IncomeSourceInput>) => Promise<IncomeSourceDto>;
   removeIncomeSource: (id: string) => Promise<void>;
+  createBudget: (input: BudgetInput) => Promise<BudgetView>;
+  updateBudget: (id: string, input: Partial<BudgetInput>) => Promise<BudgetView>;
+  removeBudget: (id: string) => Promise<void>;
 };
 
 /**
@@ -30,66 +40,23 @@ export type MoneyMutations = {
  * refreshes the dashboard, budgets and lists - failures change nothing.
  */
 export function useMoneyMutations(): MoneyMutations {
-  const { bumpDataVersion } = useDataVersion();
+  const run = useBumpedMutation();
 
-  const createExpense = useCallback(
-    async (input: ExpenseInput) => {
-      const created = await createExpenseRequest(input);
-      bumpDataVersion();
-      return created;
-    },
-    [bumpDataVersion],
+  return useMemo(
+    () => ({
+      createExpense: (input: ExpenseInput) => run(() => createExpenseRequest(input)),
+      updateExpense: (id: string, input: Partial<ExpenseInput>) =>
+        run(() => updateTransactionRequest(id, input)),
+      removeExpense: (id: string) => run(() => deleteTransactionRequest(id)),
+      createIncomeSource: (input: IncomeSourceInput) => run(() => createIncomeSourceRequest(input)),
+      updateIncomeSource: (id: string, input: Partial<IncomeSourceInput>) =>
+        run(() => updateIncomeSourceRequest(id, input)),
+      removeIncomeSource: (id: string) => run(() => deleteIncomeSourceRequest(id)),
+      createBudget: (input: BudgetInput) => run(() => createBudgetRequest(input)),
+      updateBudget: (id: string, input: Partial<BudgetInput>) =>
+        run(() => updateBudgetRequest(id, input)),
+      removeBudget: (id: string) => run(() => deleteBudgetRequest(id)),
+    }),
+    [run],
   );
-
-  const updateExpense = useCallback(
-    async (id: string, input: Partial<ExpenseInput>) => {
-      const updated = await updateTransactionRequest(id, input);
-      bumpDataVersion();
-      return updated;
-    },
-    [bumpDataVersion],
-  );
-
-  const removeExpense = useCallback(
-    async (id: string) => {
-      await deleteTransactionRequest(id);
-      bumpDataVersion();
-    },
-    [bumpDataVersion],
-  );
-
-  const createIncomeSource = useCallback(
-    async (input: IncomeSourceInput) => {
-      const created = await createIncomeSourceRequest(input);
-      bumpDataVersion();
-      return created;
-    },
-    [bumpDataVersion],
-  );
-
-  const updateIncomeSource = useCallback(
-    async (id: string, input: Partial<IncomeSourceInput>) => {
-      const updated = await updateIncomeSourceRequest(id, input);
-      bumpDataVersion();
-      return updated;
-    },
-    [bumpDataVersion],
-  );
-
-  const removeIncomeSource = useCallback(
-    async (id: string) => {
-      await deleteIncomeSourceRequest(id);
-      bumpDataVersion();
-    },
-    [bumpDataVersion],
-  );
-
-  return {
-    createExpense,
-    updateExpense,
-    removeExpense,
-    createIncomeSource,
-    updateIncomeSource,
-    removeIncomeSource,
-  };
 }

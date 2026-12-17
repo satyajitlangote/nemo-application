@@ -93,8 +93,34 @@ describe("buildAiContext", () => {
     expect(context.budgets).toHaveLength(1);
     expect(context.budgets[0]?.spentPaise).toBe(100000);
     expect(context.goals).toEqual([
-      expect.objectContaining({ id: "g1", contributedPaise: 20000, targetPaise: 3000000 }),
+      expect.objectContaining({
+        id: "g1",
+        contributedPaise: 20000,
+        targetPaise: 3000000,
+        monthlyContributionPaise: 50000,
+        completed: false,
+      }),
     ]);
+    expect(context.goals[0]?.progress).toBeCloseTo(20000 / 3000000);
+  });
+
+  it("counts contributions from every month, not just the one asked for", async () => {
+    db.savingsGoal.push({
+      id: "g1",
+      userId: "user-a",
+      name: "Emergency fund",
+      targetPaise: 3000000,
+      monthlyContributionPaise: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    db.savingsContribution.push({ id: "sc-1", userId: "user-a", goalId: "g1", amountPaise: 1500000, month: "2026-11" });
+    db.savingsContribution.push({ id: "sc-2", userId: "user-a", goalId: "g1", amountPaise: 1500000, month: "2026-12" });
+
+    const context = await buildAiContext("user-a", "2026-12");
+    expect(context.goals[0]?.contributedPaise).toBe(3000000);
+    expect(context.goals[0]?.completed).toBe(true);
+    expect(context.goals[0]?.monthlyContributionPaise).toBeNull();
   });
 
   it("keeps one account's context out of another's", async () => {

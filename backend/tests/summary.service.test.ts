@@ -158,11 +158,13 @@ describe("listBudgets", () => {
     expect(view.totalSpentPaise).toBe(150000);
     expect(view.totalRemainingPaise).toBe(150000);
     expect(view.progress).toBeCloseTo(0.5);
+    expect(view.status).toBe("OK");
 
     const housing = view.budgets.find((budget) => budget.category === "Housing");
     expect(housing?.spentPaise).toBe(150000);
     expect(housing?.remainingPaise).toBe(50000);
     expect(housing?.progress).toBeCloseTo(0.75);
+    expect(housing?.status).toBe("OK");
 
     const groceries = view.budgets.find((budget) => budget.category === "Groceries");
     expect(groceries?.spentPaise).toBe(0);
@@ -175,7 +177,41 @@ describe("listBudgets", () => {
     expect(view.totalLimitPaise).toBe(0);
     expect(view.totalSpentPaise).toBe(0);
     expect(view.totalRemainingPaise).toBe(0);
-    expect(view.progress).toBe(0);
+    // Nothing to divide by, so there is no ratio to show.
+    expect(view.progress).toBeNull();
+    expect(view.status).toBe("OK");
+  });
+
+  it("warns at 80% and reports over from 100%", async () => {
+    db.budget.push({ id: "b1", userId: "user-a", category: "Groceries", limitPaise: 100000, month: "2026-12" });
+    db.budget.push({ id: "b2", userId: "user-a", category: "Shopping", limitPaise: 50000, month: "2026-12" });
+    seedTxn({ category: "Groceries", amountPaise: 80000, date: "2026-12-03" });
+    seedTxn({ category: "Shopping", amountPaise: 50001, date: "2026-12-04" });
+
+    const view = await listBudgets("user-a", "2026-12");
+    const groceries = view.budgets.find((budget) => budget.category === "Groceries");
+    expect(groceries?.progress).toBeCloseTo(0.8);
+    expect(groceries?.status).toBe("WARNING");
+
+    const shopping = view.budgets.find((budget) => budget.category === "Shopping");
+    expect(shopping?.status).toBe("OVER");
+    // The monthly total is the sum of the categories: 130001 / 150000.
+    expect(view.status).toBe("WARNING");
+  });
+
+  it("treats a zero limit as no ratio, but any spending as over", async () => {
+    db.budget.push({ id: "b1", userId: "user-a", category: "Entertainment", limitPaise: 0, month: "2026-12" });
+    db.budget.push({ id: "b2", userId: "user-a", category: "Housing", limitPaise: 0, month: "2026-12" });
+    seedTxn({ category: "Entertainment", amountPaise: 1, date: "2026-12-05" });
+
+    const view = await listBudgets("user-a", "2026-12");
+    const spent = view.budgets.find((budget) => budget.category === "Entertainment");
+    expect(spent?.progress).toBeNull();
+    expect(spent?.status).toBe("OVER");
+
+    const untouched = view.budgets.find((budget) => budget.category === "Housing");
+    expect(untouched?.progress).toBeNull();
+    expect(untouched?.status).toBe("OK");
   });
 
   it("shows an overspent budget as negative remaining, not a clamped zero", async () => {
@@ -185,6 +221,7 @@ describe("listBudgets", () => {
     const view = await listBudgets("user-a", "2026-12");
     expect(view.budgets[0]?.remainingPaise).toBe(-10000);
     expect(view.budgets[0]?.progress).toBeCloseTo(1.025);
+    expect(view.budgets[0]?.status).toBe("OVER");
     expect(view.totalRemainingPaise).toBe(-10000);
   });
 });

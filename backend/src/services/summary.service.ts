@@ -1,6 +1,8 @@
 import { prisma } from "../lib/prisma.js";
 import {
+  budgetHealth,
   buildMonthSummary,
+  type BudgetStatus,
   type IncomeFrequency,
   type MonthSummary,
   sumPaise,
@@ -21,8 +23,10 @@ export type BudgetView = {
   limitPaise: number;
   spentPaise: number;
   remainingPaise: number;
-  /** spent / limit for the ring; display clamps it to 0..1. */
-  progress: number;
+  /** spent / limit for the ring; null when the limit is zero. */
+  progress: number | null;
+  /** OK, WARNING from 80% and OVER from 100% - decided by the server. */
+  status: BudgetStatus;
 };
 
 export type BudgetsView = {
@@ -32,8 +36,9 @@ export type BudgetsView = {
   totalSpentPaise: number;
   /** totalLimit - totalSpent; negative when the month is over budget. */
   totalRemainingPaise: number;
-  /** totalSpent / totalLimit for the header ring; 0 when no budgets. */
-  progress: number;
+  /** totalSpent / totalLimit for the header ring; null with no limit set. */
+  progress: number | null;
+  status: BudgetStatus;
 };
 
 type ConfirmedRow = { type: string; category: string; amountPaise: number };
@@ -136,13 +141,15 @@ export async function spentByCategory(userId: string, month: string): Promise<Ca
 }
 
 function toBudgetView(row: BudgetRow, spentPaise: number): BudgetView {
+  const health = budgetHealth(row.limitPaise, spentPaise);
   return {
     id: row.id,
     category: row.category,
     limitPaise: row.limitPaise,
     spentPaise,
     remainingPaise: row.limitPaise - spentPaise,
-    progress: row.limitPaise > 0 ? spentPaise / row.limitPaise : 0,
+    progress: health.progress,
+    status: health.status,
   };
 }
 
@@ -158,6 +165,7 @@ export async function listBudgets(userId: string, month: string): Promise<Budget
 
   const totalLimitPaise = sumPaise(budgets.map((budget) => budget.limitPaise));
   const totalSpentPaise = sumPaise(budgets.map((budget) => budget.spentPaise));
+  const health = budgetHealth(totalLimitPaise, totalSpentPaise);
 
   return {
     month,
@@ -165,6 +173,7 @@ export async function listBudgets(userId: string, month: string): Promise<Budget
     totalLimitPaise,
     totalSpentPaise,
     totalRemainingPaise: totalLimitPaise - totalSpentPaise,
-    progress: totalLimitPaise > 0 ? totalSpentPaise / totalLimitPaise : 0,
+    progress: health.progress,
+    status: health.status,
   };
 }

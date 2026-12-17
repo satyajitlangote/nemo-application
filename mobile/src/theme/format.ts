@@ -64,6 +64,12 @@ export function currentMonth(): string {
   return `${now.getFullYear()}-${month}`;
 }
 
+/** "₹350 left" or "₹100 over" from a server-computed remainder. */
+export function remainingLabel(remainingPaise: number): string {
+  if (remainingPaise < 0) return `${formatInrWhole(Math.abs(remainingPaise))} over`;
+  return `${formatInrWhole(remainingPaise)} left`;
+}
+
 /** Today as YYYY-MM-DD in local time, for a new expense's date. */
 export function todayIso(): string {
   const now = new Date();

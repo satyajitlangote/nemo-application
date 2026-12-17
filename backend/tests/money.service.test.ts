@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  budgetHealth,
   buildMonthSummary,
+  goalHealth,
   rupeesToPaise,
   sumPaise,
   toMonthlyPaise,
@@ -36,6 +38,41 @@ describe("sumPaise", () => {
   it("adds every amount", () => {
     expect(sumPaise([100, 250, 50])).toBe(400);
     expect(sumPaise([])).toBe(0);
+  });
+});
+
+describe("budgetHealth", () => {
+  it("stays OK below 80%", () => {
+    expect(budgetHealth(100_00, 79_99)).toEqual({ progress: 0.7999, status: "OK" });
+  });
+
+  it("warns from 80% up to, but not including, 100%", () => {
+    expect(budgetHealth(100_00, 80_00)).toEqual({ progress: 0.8, status: "WARNING" });
+    expect(budgetHealth(100_00, 99_99).status).toBe("WARNING");
+  });
+
+  it("is over at 100% and beyond", () => {
+    expect(budgetHealth(100_00, 100_00)).toEqual({ progress: 1, status: "OVER" });
+    expect(budgetHealth(100_00, 150_00)).toEqual({ progress: 1.5, status: "OVER" });
+  });
+
+  it("has no ratio for a zero limit; spending anyway is over", () => {
+    expect(budgetHealth(0, 0)).toEqual({ progress: null, status: "OK" });
+    expect(budgetHealth(0, 1)).toEqual({ progress: null, status: "OVER" });
+  });
+});
+
+describe("goalHealth", () => {
+  it("reports progress below the target and completed at it", () => {
+    expect(goalHealth(100_00, 50_00)).toEqual({ progress: 0.5, completed: false });
+    // Integer paise decide completion: one rupee short is not done.
+    expect(goalHealth(100_00, 99_99).completed).toBe(false);
+    expect(goalHealth(100_00, 100_00)).toEqual({ progress: 1, completed: true });
+    expect(goalHealth(100_00, 150_00)).toEqual({ progress: 1.5, completed: true });
+  });
+
+  it("never divides by a target of zero", () => {
+    expect(goalHealth(0, 0)).toEqual({ progress: 0, completed: false });
   });
 });
 

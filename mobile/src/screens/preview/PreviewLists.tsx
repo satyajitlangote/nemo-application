@@ -9,11 +9,19 @@ import { SegmentedTabs } from "../../components/SegmentedTabs";
 import { TransactionRow } from "../../components/TransactionRow";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_COLORS, EXPENSE_CATEGORY_ICONS } from "../../constants/categories";
 import { sampleBudgets, sampleGoals, sampleTransactions } from "../../data/sample";
+import type { BudgetStatus } from "../../services/budgets";
 import { formatInrWhole } from "../../theme/format";
 import { spacing } from "../../theme/theme";
 
 const TAB_OPTIONS = ["Expenses", "Income"] as const;
 type PreviewTab = (typeof TAB_OPTIONS)[number];
+
+/** Preview-only: the real statuses come from the API's budgetHealth. */
+function previewStatus(progress: number): BudgetStatus {
+  if (progress >= 1) return "OVER";
+  if (progress >= 0.8) return "WARNING";
+  return "OK";
+}
 
 export function PreviewLists() {
   const [tab, setTab] = useState<PreviewTab>("Expenses");
@@ -60,6 +68,7 @@ export function PreviewLists() {
             spentOfLimitLabel={`${formatInrWhole(budget.spentPaise)} of ${formatInrWhole(budget.limitPaise)}`}
             remainingLabel={`${formatInrWhole(budget.remainingPaise)} left`}
             progress={budget.progress}
+            status={previewStatus(budget.progress)}
           />
         ))}
       </View>

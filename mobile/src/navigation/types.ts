@@ -1,6 +1,8 @@
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import { CompositeScreenProps, NavigatorScreenParams } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { BudgetView } from "../services/budgets";
+import type { GoalDto } from "../services/goals";
 import type { IncomeSourceDto } from "../services/incomeSources";
 import type { TransactionDto } from "../services/transactions";
 
@@ -24,6 +26,13 @@ export type AppStackParamList = {
   AddExpense: { transaction?: TransactionDto } | undefined;
   /** Same shape: edit the tapped source, or add one when params are absent. */
   IncomeSource: { incomeSource?: IncomeSourceDto } | undefined;
+  /** Budgets list: the tapped budget to edit, or none to add one. */
+  BudgetForm: { budget?: BudgetView } | undefined;
+  Goals: undefined;
+  /** One goal's detail, fetched fresh by id. */
+  GoalDetail: { goalId: string };
+  /** Goal form: the goal to edit, or none to create one. */
+  GoalForm: { goal?: GoalDto } | undefined;
   UiKit: undefined;
 };
 

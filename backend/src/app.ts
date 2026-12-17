@@ -4,6 +4,8 @@ import { sendUnknownError } from "./lib/error-handler.js";
 import { sendError } from "./lib/http.js";
 import { aiContextRouter } from "./routes/ai-context.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
+import { budgetsRouter } from "./routes/budget.routes.js";
+import { goalsRouter } from "./routes/goal.routes.js";
 import { incomeSourcesRouter } from "./routes/income-sources.routes.js";
 import { onboardingRouter } from "./routes/onboarding.routes.js";
 import { summaryRouter } from "./routes/summary.routes.js";
@@ -23,7 +25,9 @@ export function createApp() {
   app.use("/api/onboarding", onboardingRouter);
   app.use("/api/transactions", transactionsRouter);
   app.use("/api/income-sources", incomeSourcesRouter);
-  // Mounted at /api so one file can serve /summary and /budgets.
+  app.use("/api/budgets", budgetsRouter);
+  app.use("/api/goals", goalsRouter);
+  // Mounted at /api so the summary path is /summary.
   app.use("/api", summaryRouter);
   app.use("/api/ai", aiContextRouter);
 

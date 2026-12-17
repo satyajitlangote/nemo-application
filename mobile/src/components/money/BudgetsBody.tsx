@@ -1,13 +1,12 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { categoryColorFor, categoryIconFor } from "../../constants/categories";
-import type { BudgetsView } from "../../services/money";
-import { currentMonth, formatInrWhole, formatMonth } from "../../theme/format";
-import { colors, fontFamilies, fontSizes, radius, spacing } from "../../theme/theme";
+import type { BudgetsView, BudgetView } from "../../services/budgets";
+import { formatInrWhole, remainingLabel } from "../../theme/format";
+import { spacing } from "../../theme/theme";
 import { BudgetRow } from "../BudgetRow";
+import { BudgetSummaryCard } from "./BudgetSummaryCard";
 import { EmptyState } from "../EmptyState";
 import { ErrorState } from "../ErrorState";
-import { OverlapCard } from "../OverlapCard";
-import { ProgressRing } from "../ProgressRing";
 import { SectionHeader } from "../SectionHeader";
 import { Skeleton } from "../Skeleton";
 
@@ -16,16 +15,19 @@ type BudgetsBodyProps = {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  onAddBudget: () => void;
+  onEditBudget: (budget: BudgetView) => void;
 };
 
-/** "₹350 left" or "₹100 over" from a server-computed remainder. */
-function remainingLabel(remainingPaise: number): string {
-  if (remainingPaise < 0) return `${formatInrWhole(Math.abs(remainingPaise))} over`;
-  return `${formatInrWhole(remainingPaise)} left`;
-}
-
 /** Summary card plus category rows for the month's budgets. */
-export function BudgetsBody({ view, loading, error, onRetry }: BudgetsBodyProps) {
+export function BudgetsBody({
+  view,
+  loading,
+  error,
+  onRetry,
+  onAddBudget,
+  onEditBudget,
+}: BudgetsBodyProps) {
   if (error) {
     return (
       <ErrorState
@@ -52,43 +54,19 @@ export function BudgetsBody({ view, loading, error, onRetry }: BudgetsBodyProps)
       <EmptyState
         icon="wallet-outline"
         title="No budgets yet"
-        message="Category budgets for this month will appear here."
+        message="Set a limit per category and Nemo will track it for you."
+        actionLabel="Add a budget"
+        onAction={onAddBudget}
       />
     );
   }
 
-  const isOver = view.totalRemainingPaise < 0;
-
   return (
     <>
-      <OverlapCard>
-        <View style={styles.summaryHeader}>
-          <Text style={styles.summaryHeading}>Budgets summary</Text>
-          <View style={styles.monthChip}>
-            <Text style={styles.monthChipText}>{formatMonth(currentMonth())}</Text>
-          </View>
-        </View>
-
-        <View style={styles.summaryBody}>
-          <ProgressRing progress={view.progress} size={72}>
-            <Text style={styles.ringValue}>{Math.round(view.progress * 100)}%</Text>
-          </ProgressRing>
-
-          <View style={styles.summaryText}>
-            <Text style={styles.summaryTitle}>My budget</Text>
-            <Text style={styles.summarySub}>
-              {`${formatInrWhole(view.totalSpentPaise)} of ${formatInrWhole(view.totalLimitPaise)}`}
-            </Text>
-          </View>
-
-          <Text style={[styles.summaryRemaining, isOver ? styles.overBudget : null]}>
-            {remainingLabel(view.totalRemainingPaise)}
-          </Text>
-        </View>
-      </OverlapCard>
+      <BudgetSummaryCard view={view} />
 
       <View style={styles.list}>
-        <SectionHeader title="Categories" />
+        <SectionHeader title="Categories" actionLabel="Add budget" onAction={onAddBudget} />
         {view.budgets.map((budget) => (
           <BudgetRow
             key={budget.id}
@@ -98,6 +76,8 @@ export function BudgetsBody({ view, loading, error, onRetry }: BudgetsBodyProps)
             spentOfLimitLabel={`${formatInrWhole(budget.spentPaise)} of ${formatInrWhole(budget.limitPaise)}`}
             remainingLabel={remainingLabel(budget.remainingPaise)}
             progress={budget.progress}
+            status={budget.status}
+            onPress={() => onEditBudget(budget)}
           />
         ))}
       </View>
@@ -107,21 +87,5 @@ export function BudgetsBody({ view, loading, error, onRetry }: BudgetsBodyProps)
 
 const styles = StyleSheet.create({
   loading: { padding: spacing.lg, gap: spacing.md },
-  summaryHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  summaryHeading: { fontFamily: fontFamilies.semibold, fontSize: fontSizes.md, color: colors.text },
-  monthChip: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
-  },
-  monthChipText: { fontFamily: fontFamilies.medium, fontSize: fontSizes.xs, color: colors.textMuted },
-  summaryBody: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  ringValue: { fontFamily: fontFamilies.bold, fontSize: fontSizes.md, color: colors.primary },
-  summaryText: { flex: 1, gap: 2 },
-  summaryTitle: { fontFamily: fontFamilies.semibold, fontSize: fontSizes.md, color: colors.text },
-  summarySub: { fontFamily: fontFamilies.regular, fontSize: fontSizes.xs, color: colors.textFaint },
-  summaryRemaining: { fontFamily: fontFamilies.bold, fontSize: fontSizes.lg, color: colors.income },
-  overBudget: { color: colors.expense },
   list: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
 });

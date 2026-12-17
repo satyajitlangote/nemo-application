@@ -42,6 +42,41 @@ export function sumPaise(amounts: readonly number[]): number {
   return amounts.reduce((total, amount) => total + amount, 0);
 }
 
+export type BudgetStatus = "OK" | "WARNING" | "OVER";
+
+export type BudgetHealth = {
+  /** spent / limit, or null when the limit is zero and there is no ratio. */
+  progress: number | null;
+  status: BudgetStatus;
+};
+
+/**
+ * How a budget is doing. Zero limit means nothing to divide by: progress is
+ * null and any spending at all is over. 80% warns, 100% and above is over.
+ */
+export function budgetHealth(limitPaise: number, spentPaise: number): BudgetHealth {
+  if (limitPaise <= 0) return { progress: null, status: spentPaise > 0 ? "OVER" : "OK" };
+  const progress = spentPaise / limitPaise;
+  if (progress >= 1) return { progress, status: "OVER" };
+  if (progress >= 0.8) return { progress, status: "WARNING" };
+  return { progress, status: "OK" };
+}
+
+export type GoalHealth = {
+  /** contributed / target; 1 or more once the goal is met. */
+  progress: number;
+  completed: boolean;
+};
+
+/** A goal's progress, decided by integer paise rather than the ratio. */
+export function goalHealth(targetPaise: number, contributedPaise: number): GoalHealth {
+  if (targetPaise <= 0) return { progress: 0, completed: false };
+  return {
+    progress: contributedPaise / targetPaise,
+    completed: contributedPaise >= targetPaise,
+  };
+}
+
 /**
  * Builds the month totals. Income and expense are each either the confirmed
  * total or the onboarding estimate - never both added together.
