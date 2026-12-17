@@ -3,7 +3,8 @@ import { clearToken, readToken } from "./token";
 
 // On the Android emulator the host machine is 10.0.2.2, not 127.0.0.1.
 // Set EXPO_PUBLIC_API_URL in .env to point somewhere else.
-const DEFAULT_BASE_URL = Platform.OS === "android" ? "http://10.0.2.2:4000" : "http://127.0.0.1:4000";
+const DEFAULT_BASE_URL =
+  Platform.OS === "android" ? "http://10.0.2.2:4000" : "http://127.0.0.1:4000";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? DEFAULT_BASE_URL;
 
@@ -34,6 +35,8 @@ export function readErrorMessage(cause: unknown): string {
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  /** Multipart upload (a PDF statement); takes over the body entirely. */
+  formData?: FormData;
 };
 
 // Signing in and signing up are allowed to answer 401; that is a wrong
@@ -42,15 +45,22 @@ function isAuthAttempt(path: string): boolean {
   return path.startsWith("/api/auth/login") || path.startsWith("/api/auth/register");
 }
 
-async function callApi(path: string, options: RequestOptions, token: string | null): Promise<Response> {
+async function callApi(
+  path: string,
+  options: RequestOptions,
+  token: string | null,
+): Promise<Response> {
+  const isUpload = options.formData !== undefined;
   try {
     return await fetch(`${BASE_URL}${path}`, {
       method: options.method ?? "GET",
       headers: {
-        "Content-Type": "application/json",
+        // A multipart body must bring its own boundary, so no JSON content type.
+        ...(isUpload ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.formData ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     });
   } catch {
     // fetch only rejects for transport problems, never for an HTTP status.
@@ -72,7 +82,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const payload = (await response.json().catch(() => null)) as { error?: string } | null;
 
   if (!response.ok) {
-    throw new ApiError(payload?.error ?? "Could not reach Nemo. Check your connection.", response.status);
+    throw new ApiError(
+      payload?.error ?? "Could not reach Nemo. Check your connection.",
+      response.status,
+    );
   }
 
   return payload as T;

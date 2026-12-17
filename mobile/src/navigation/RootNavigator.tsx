@@ -45,11 +45,7 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      {status === "signedIn" ? (
-        needsOnboarding ? <OnboardingStack /> : <AppStack />
-      ) : (
-        <AuthStack />
-      )}
+      {status === "signedIn" ? needsOnboarding ? <OnboardingStack /> : <AppStack /> : <AuthStack />}
     </NavigationContainer>
   );
 }

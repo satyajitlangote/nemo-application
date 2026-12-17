@@ -33,6 +33,8 @@ export type AppStackParamList = {
   GoalDetail: { goalId: string };
   /** Goal form: the goal to edit, or none to create one. */
   GoalForm: { goal?: GoalDto } | undefined;
+  /** PDF bank-statement import: pick a file, review rows, save. */
+  StatementImport: undefined;
   UiKit: undefined;
 };
 
@@ -57,4 +59,3 @@ export type TabScreenProps<T extends keyof MainTabParamList> = CompositeScreenPr
   BottomTabScreenProps<MainTabParamList, T>,
   NativeStackScreenProps<AppStackParamList>
 >;
-

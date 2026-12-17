@@ -69,7 +69,7 @@ export function ConversationListBody({
 }: ListBodyProps) {
   if (loading && conversations.length === 0) {
     return (
-      <View style={styles.loading}>
+      <View style={styles.list}>
         <Skeleton height={52} />
         <Skeleton height={52} />
         <Skeleton height={52} />
@@ -101,9 +101,6 @@ export function ConversationListBody({
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    gap: spacing.sm,
-  },
   list: {
     gap: spacing.sm,
   },

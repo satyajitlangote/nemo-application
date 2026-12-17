@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { AddButton } from "../components/AddButton";
 import { BlueHeader } from "../components/BlueHeader";
 import { Screen } from "../components/Screen";
@@ -10,7 +10,7 @@ import { IncomeTab } from "../components/money/IncomeTab";
 import { TabScreenProps } from "../navigation/types";
 import type { IncomeSourceDto } from "../services/incomeSources";
 import type { TransactionDto } from "../services/transactions";
-import { colors, spacing } from "../theme/theme";
+import { colors, fontFamilies, fontSizes, radius, spacing } from "../theme/theme";
 
 type Props = TabScreenProps<"Money">;
 
@@ -60,6 +60,17 @@ export function MoneyScreen({ navigation }: Props) {
       />
 
       <View style={styles.content}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Import a bank statement"
+          onPress={() => navigation.navigate("StatementImport")}
+          style={({ pressed }) => [styles.importRow, pressed && styles.pressed]}
+        >
+          <Ionicons name="document-text-outline" size={18} color={colors.primary} />
+          <Text style={styles.importLabel}>Import a bank statement</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+        </Pressable>
+
         <SegmentedTabs options={TAB_OPTIONS} value={tab} onChange={setTab} />
         {isIncomeTab ? (
           <IncomeTab onAdd={addNew} onEdit={openIncomeSource} />
@@ -73,4 +84,22 @@ export function MoneyScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxxl },
+  importRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
+    paddingHorizontal: spacing.md,
+    minHeight: 48,
+  },
+  importLabel: {
+    flex: 1,
+    fontFamily: fontFamilies.medium,
+    fontSize: fontSizes.sm,
+    color: colors.text,
+  },
+  pressed: { opacity: 0.6 },
 });

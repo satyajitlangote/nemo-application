@@ -1,15 +1,16 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { StepScreen } from "../../components/onboarding/StepScreen";
+import { Button } from "../../components/Button";
+import { StatementFlow } from "../../components/statement/StatementFlow";
+import { useStatementImport } from "../../hooks/useStatementImport";
 import { STATEMENT_REACTION } from "../../data/onboardingReactions";
-import { colors, fontFamilies, fontSizes, radius, spacing, touchTarget } from "../../theme/theme";
+import { spacing } from "../../theme/theme";
 
-function announcePlaceholder() {
-  Alert.alert("Coming soon", "Bank statement upload arrives with the next milestone.");
-}
-
-/** Optional final step: a placeholder until statement parsing is built. */
+/** Optional final step: import a PDF statement, or continue without one. */
 export function StatementScreen() {
+  const imp = useStatementImport();
+  const reviewing = imp.phase === "review" || imp.phase === "saving";
+
   return (
     <StepScreen
       step={7}
@@ -19,60 +20,25 @@ export function StatementScreen() {
       continueTo="Review"
       skippable={false}
     >
-      <View style={styles.card}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Upload a bank statement"
-          onPress={announcePlaceholder}
-          style={({ pressed }) => [styles.upload, pressed && styles.pressed]}
-        >
-          <Ionicons name="cloud-upload-outline" size={28} color={colors.primary} />
-          <Text style={styles.uploadTitle}>Upload a statement</Text>
-          <Text style={styles.uploadHint}>PDF or CSV — coming soon</Text>
-        </Pressable>
-        <Text style={styles.note}>
-          You can skip this entirely. Nemo works from your answers alone, and nothing is uploaded
-          until this button goes live.
-        </Text>
-      </View>
+      <StatementFlow imp={imp} />
+      {reviewing ? (
+        <View style={styles.saveRow}>
+          <Button
+            label={
+              imp.rows.length === 0 ? "Save transactions" : `Save ${imp.rows.length} transactions`
+            }
+            onPress={imp.save}
+            loading={imp.phase === "saving"}
+            disabled={imp.rows.length === 0}
+          />
+        </View>
+      ) : null}
     </StepScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  upload: {
-    minHeight: touchTarget * 2,
-    borderWidth: 2,
-    borderStyle: "dashed",
-    borderColor: colors.primary,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.xs,
-    padding: spacing.lg,
-  },
-  pressed: { opacity: 0.7 },
-  uploadTitle: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: fontSizes.md,
-    color: colors.primaryDark,
-  },
-  uploadHint: {
-    fontFamily: fontFamilies.regular,
-    fontSize: fontSizes.xs,
-    color: colors.textMuted,
-  },
-  note: {
-    fontFamily: fontFamilies.regular,
-    fontSize: fontSizes.xs,
-    color: colors.textFaint,
-    lineHeight: 18,
+  saveRow: {
+    marginTop: spacing.md,
   },
 });

@@ -39,7 +39,6 @@ export function NemoScreen() {
     if (!parsed.success) return;
     if (await chat.send(parsed.data.content)) setDraft("");
   };
-
   const handleAfford = async (request: AffordRequest) => {
     const question = `Can I afford this? ${request.description} at ₹${request.amount}`;
     if (await chat.send(question, request)) setAffordOpen(false);
@@ -48,22 +47,18 @@ export function NemoScreen() {
   const handleSuggestion = async (suggestion: string) => {
     if (await chat.send(suggestion)) setDraft("");
   };
-
   const openAfford = () => {
     chat.dismissError();
     setAffordOpen(true);
   };
-
   const openConversation = async (conversation: ChatConversation) => {
     await chat.open(conversation.id);
     setListOpen(false);
   };
-
   const startNewChat = async () => {
     await chat.open(null);
     setListOpen(false);
   };
-
   const deleteConversation = async (conversation: ChatConversation) => {
     const removed = await conversations.remove(conversation.id);
     if (removed && conversation.id === chat.conversationId) await chat.open(null);

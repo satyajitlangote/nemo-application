@@ -41,6 +41,15 @@ export function formatRupeesInput(text: string): string | null {
   return formatInrWhole(Math.round(value * 100));
 }
 
+/** The same, keeping paise: "1250.5" -> "₹1,250.50"; blank or junk -> null. */
+export function formatRupeesExact(text: string): string | null {
+  const trimmed = text.trim();
+  if (trimmed === "") return null;
+  const value = Number(trimmed);
+  if (!Number.isFinite(value)) return null;
+  return formatInr(Math.round(value * 100));
+}
+
 /**
  * Integer paise back to the plain rupee text an amount field accepts,
  * e.g. 125050 -> "1250.5". This is display round-tripping for editing;
@@ -80,7 +89,20 @@ export function todayIso(): string {
 
 /** "2026-12-16" -> "16 Dec", for transaction rows. */
 export function formatShortDate(iso: string): string {
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   const parts = iso.split("-");
   const monthIndex = Number(parts[1]) - 1;
   return `${Number(parts[2])} ${months[monthIndex] ?? ""}`;
