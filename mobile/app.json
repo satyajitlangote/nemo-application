@@ -29,6 +29,14 @@
         {
           "microphonePermission": "Nemo uses the microphone so you can answer onboarding questions out loud."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2866FB",
+          "defaultChannel": "nemo-alerts",
+          "enableRemoteNotifications": false
+        }
       ]
     ]
   }

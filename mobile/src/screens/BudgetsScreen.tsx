@@ -3,6 +3,7 @@ import { BudgetsBody } from "../components/money/BudgetsBody";
 import { Screen } from "../components/Screen";
 import { useAsync } from "../hooks/useAsync";
 import { useDataVersion } from "../hooks/data-version-context";
+import { useBudgetAlerts } from "../hooks/useBudgetAlerts";
 import { TabScreenProps } from "../navigation/types";
 import { fetchBudgets } from "../services/budgets";
 import { currentMonth } from "../theme/format";
@@ -13,6 +14,7 @@ type Props = TabScreenProps<"Budgets">;
 export function BudgetsScreen({ navigation }: Props) {
   const { version } = useDataVersion();
   const { data, loading, error, reload } = useAsync(() => fetchBudgets(currentMonth()), [version]);
+  useBudgetAlerts(data);
 
   return (
     <Screen scroll padded={false} edges={["top", "left", "right"]}>

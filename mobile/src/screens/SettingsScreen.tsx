@@ -4,6 +4,7 @@ import { Button } from "../components/Button";
 import { BlueHeader } from "../components/BlueHeader";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
+import { NotificationSettingsCard } from "../components/settings/NotificationSettingsCard";
 import { useAuth } from "../hooks/useAuth";
 import { useOnboarding } from "../hooks/onboarding-context";
 import { TabScreenProps } from "../navigation/types";
@@ -34,7 +35,6 @@ export function SettingsScreen({ navigation }: Props) {
 
         <Card style={styles.rows}>
           <SettingRow icon="list-outline" label="Review your setup" onPress={reopen} />
-          <SettingRow icon="notifications-outline" label="Notifications" />
           <SettingRow icon="cash-outline" label="Currency" value="INR" />
           <SettingRow
             icon="color-palette-outline"
@@ -42,6 +42,8 @@ export function SettingsScreen({ navigation }: Props) {
             onPress={() => navigation.navigate("UiKit")}
           />
         </Card>
+
+        <NotificationSettingsCard />
 
         <Button label="Sign out" variant="danger" onPress={confirmSignOut} />
       </View>
@@ -86,6 +88,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   rowPressed: { backgroundColor: colors.surfaceAlt },
-  rowLabel: { flex: 1, fontFamily: fontFamilies.medium, fontSize: fontSizes.sm, color: colors.text },
+  rowLabel: {
+    flex: 1,
+    fontFamily: fontFamilies.medium,
+    fontSize: fontSizes.sm,
+    color: colors.text,
+  },
   rowValue: { fontFamily: fontFamilies.regular, fontSize: fontSizes.sm, color: colors.textFaint },
 });

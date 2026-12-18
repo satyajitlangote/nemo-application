@@ -9,6 +9,7 @@ import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { DataVersionProvider } from "./src/hooks/data-version-context";
+import { NotificationSettingsProvider } from "./src/hooks/notification-settings-context";
 import { AuthProvider } from "./src/hooks/useAuth";
 import { OnboardingProvider } from "./src/hooks/useOnboarding";
 import { RootNavigator } from "./src/navigation/RootNavigator";
@@ -29,12 +30,14 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AuthProvider>
-          <OnboardingProvider>
-            <DataVersionProvider>
-              <StatusBar style="light" />
-              <RootNavigator />
-            </DataVersionProvider>
-          </OnboardingProvider>
+          <NotificationSettingsProvider>
+            <OnboardingProvider>
+              <DataVersionProvider>
+                <StatusBar style="light" />
+                <RootNavigator />
+              </DataVersionProvider>
+            </OnboardingProvider>
+          </NotificationSettingsProvider>
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

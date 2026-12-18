@@ -8,6 +8,7 @@ import {
   signOut as clearSession,
 } from "../services/auth";
 import { readIntroSeen, writeIntroSeen } from "../services/preferences";
+import { cancelAllReminders } from "../services/notifications";
 import { AuthContext, AuthStatus } from "./auth-context";
 
 export { useAuth } from "./auth-context";
@@ -62,6 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // Reminders belong to the session; nobody should be nudged after leaving.
+    await cancelAllReminders();
     await clearSession();
     setUser(null);
     setSessionNotice(null);

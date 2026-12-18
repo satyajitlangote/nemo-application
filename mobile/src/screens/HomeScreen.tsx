@@ -12,6 +12,7 @@ import { RecentTransactions } from "../components/money/RecentTransactions";
 import { goalVisualFor } from "../data/goalVisuals";
 import { useAsync } from "../hooks/useAsync";
 import { useAuth } from "../hooks/useAuth";
+import { useBudgetAlerts } from "../hooks/useBudgetAlerts";
 import { useDataVersion } from "../hooks/data-version-context";
 import { usePullToRefresh } from "../hooks/usePullToRefresh";
 import { useTransactionList } from "../hooks/useTransactionList";
@@ -34,6 +35,7 @@ export function HomeScreen({ navigation }: Props) {
   const { version } = useDataVersion();
   const summaryState = useAsync(() => fetchMonthSummary(currentMonth()), [version]);
   const budgetsState = useAsync(() => fetchBudgets(currentMonth()), [version]);
+  useBudgetAlerts(budgetsState.data);
   const insightsState = useAsync(() => fetchInsights(currentMonth()), [version]);
   const goalsState = useAsync(fetchGoals, [version]);
   const recent = useTransactionList({ pageSize: RECENT_COUNT });
