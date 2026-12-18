@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { VoiceProvider } from "../hooks/voice-context";
 import { useOnboarding } from "../hooks/onboarding-context";
 import { ChallengesScreen } from "../screens/onboarding/ChallengesScreen";
 import { ExpensesScreen } from "../screens/onboarding/ExpensesScreen";
@@ -17,18 +18,20 @@ export function OnboardingStack() {
   const { reviewing } = useOnboarding();
 
   return (
-    <Stack.Navigator
-      initialRouteName={reviewing ? "Review" : "Personal"}
-      screenOptions={{ headerShown: false, animation: "slide_from_right" }}
-    >
-      <Stack.Screen name="Personal" component={PersonalScreen} />
-      <Stack.Screen name="Income" component={IncomeScreen} />
-      <Stack.Screen name="Expenses" component={ExpensesScreen} />
-      <Stack.Screen name="Financial" component={FinancialScreen} />
-      <Stack.Screen name="Goals" component={GoalsScreen} />
-      <Stack.Screen name="Challenges" component={ChallengesScreen} />
-      <Stack.Screen name="Statement" component={StatementScreen} />
-      <Stack.Screen name="Review" component={ReviewScreen} />
-    </Stack.Navigator>
+    <VoiceProvider>
+      <Stack.Navigator
+        initialRouteName={reviewing ? "Review" : "Personal"}
+        screenOptions={{ headerShown: false, animation: "slide_from_right" }}
+      >
+        <Stack.Screen name="Personal" component={PersonalScreen} />
+        <Stack.Screen name="Income" component={IncomeScreen} />
+        <Stack.Screen name="Expenses" component={ExpensesScreen} />
+        <Stack.Screen name="Financial" component={FinancialScreen} />
+        <Stack.Screen name="Goals" component={GoalsScreen} />
+        <Stack.Screen name="Challenges" component={ChallengesScreen} />
+        <Stack.Screen name="Statement" component={StatementScreen} />
+        <Stack.Screen name="Review" component={ReviewScreen} />
+      </Stack.Navigator>
+    </VoiceProvider>
   );
 }

@@ -12,6 +12,7 @@ import { onboardingRouter } from "./routes/onboarding.routes.js";
 import { statementRouter } from "./routes/statement.routes.js";
 import { summaryRouter } from "./routes/summary.routes.js";
 import { transactionsRouter } from "./routes/transactions.routes.js";
+import { voiceRouter } from "./routes/voice.routes.js";
 
 export function createApp() {
   const app = express();
@@ -26,6 +27,9 @@ export function createApp() {
 
   app.use("/api/auth", authRouter);
   app.use("/api/onboarding", onboardingRouter);
+  // Mounted deeper than the onboarding router, so its PUT /:section never
+  // claims the voice path; POST /voice falls through to here.
+  app.use("/api/onboarding/voice", voiceRouter);
   app.use("/api/transactions", transactionsRouter);
   app.use("/api/income-sources", incomeSourcesRouter);
   app.use("/api/budgets", budgetsRouter);

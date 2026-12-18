@@ -74,7 +74,7 @@ async function callGemini(prompt: string, fetchImpl: GeminiFetch): Promise<strin
   return response.text();
 }
 
-function stripCodeFence(raw: string): string {
+export function stripCodeFence(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed.startsWith("```")) return trimmed;
   return trimmed

@@ -9,6 +9,7 @@ import type { SectionKey } from "../../services/onboarding";
 import { OnboardingHeader } from "./OnboardingHeader";
 import { ReactionBubble } from "./ReactionBubble";
 import { StepFooter } from "./StepFooter";
+import { VoiceControls } from "./VoiceControls";
 import { Screen } from "../Screen";
 import { stepStyles } from "./stepStyles";
 
@@ -59,6 +60,7 @@ export function StepScreen({
       />
       <View style={stepStyles.stepContent}>
         <ReactionBubble text={reaction} />
+        <VoiceControls />
         {children}
       </View>
     </Screen>
