@@ -44,7 +44,8 @@
           "defaultChannel": "nemo-alerts",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "extra": {
       "eas": {
