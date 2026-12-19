@@ -9,6 +9,7 @@ import { chatRouter } from "./routes/chat.routes.js";
 import { goalsRouter } from "./routes/goal.routes.js";
 import { incomeSourcesRouter } from "./routes/income-sources.routes.js";
 import { onboardingRouter } from "./routes/onboarding.routes.js";
+import { profileRouter } from "./routes/profile.routes.js";
 import { statementRouter } from "./routes/statement.routes.js";
 import { summaryRouter } from "./routes/summary.routes.js";
 import { transactionsRouter } from "./routes/transactions.routes.js";
@@ -26,6 +27,7 @@ export function createApp() {
   });
 
   app.use("/api/auth", authRouter);
+  app.use("/api/profile", profileRouter);
   app.use("/api/onboarding", onboardingRouter);
   // Mounted deeper than the onboarding router, so its PUT /:section never
   // claims the voice path; POST /voice falls through to here.

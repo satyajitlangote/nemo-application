@@ -1,10 +1,14 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { AddExpenseScreen } from "../screens/AddExpenseScreen";
 import { BudgetFormScreen } from "../screens/BudgetFormScreen";
+import { ChatHistoryScreen } from "../screens/ChatHistoryScreen";
 import { GoalDetailScreen } from "../screens/GoalDetailScreen";
 import { GoalFormScreen } from "../screens/GoalFormScreen";
 import { GoalsScreen } from "../screens/GoalsScreen";
 import { IncomeSourceScreen } from "../screens/IncomeSourceScreen";
+import { PasswordScreen } from "../screens/PasswordScreen";
+import { PrivacyScreen } from "../screens/PrivacyScreen";
+import { ProfileScreen } from "../screens/ProfileScreen";
 import { StatisticsScreen } from "../screens/StatisticsScreen";
 import { StatementImportScreen } from "../screens/StatementImportScreen";
 import { UiKitScreen } from "../screens/UiKitScreen";
@@ -46,6 +50,10 @@ export function AppStack() {
         options={{ presentation: "modal" }}
       />
       <Stack.Screen name="UiKit" component={UiKitScreen} />
+      <Stack.Screen name="Profile" component={ProfileScreen} />
+      <Stack.Screen name="Password" component={PasswordScreen} />
+      <Stack.Screen name="Privacy" component={PrivacyScreen} />
+      <Stack.Screen name="ChatHistory" component={ChatHistoryScreen} />
     </Stack.Navigator>
   );
 }

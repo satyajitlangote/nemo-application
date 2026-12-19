@@ -104,3 +104,15 @@ export async function deleteConversation(userId: string, id: string): Promise<bo
     return true;
   });
 }
+
+/** Clears the caller's whole chat history; returns how many conversations went. */
+export async function deleteAllConversations(userId: string): Promise<number> {
+  return prisma.$transaction(async (tx) => {
+    const owned = await tx.conversation.findMany({ where: { userId } });
+    for (const conversation of owned) {
+      await tx.message.deleteMany({ where: { conversationId: conversation.id } });
+    }
+    await tx.conversation.deleteMany({ where: { userId } });
+    return owned.length;
+  });
+}

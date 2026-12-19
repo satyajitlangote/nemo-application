@@ -3,7 +3,7 @@ import { CHAT_MESSAGES } from "../lib/chat-error.js";
 import { handleRoute, sendError, sendJson, sendValidationError } from "../lib/http.js";
 import { requireAuth } from "../middleware/require-auth.js";
 import { getHistory, sendMessage } from "../services/chat.service.js";
-import { deleteConversation, listConversations } from "../services/conversation.service.js";
+import { deleteConversation, deleteAllConversations, listConversations } from "../services/conversation.service.js";
 import { conversationIdSchema, sendMessageSchema } from "../validation/chat.schema.js";
 
 // Nemo chat: list, open, continue and delete conversations, plus one send
@@ -46,6 +46,14 @@ chatRouter.post(
       return;
     }
     sendJson(response, 200, await sendMessage(request.userId, parsed.data));
+  }),
+);
+
+chatRouter.delete(
+  "/conversations",
+  requireAuth,
+  handleRoute(async (request, response) => {
+    sendJson(response, 200, { deleted: await deleteAllConversations(request.userId) });
   }),
 );
 

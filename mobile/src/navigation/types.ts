@@ -35,6 +35,14 @@ export type AppStackParamList = {
   GoalForm: { goal?: GoalDto } | undefined;
   /** PDF bank-statement import: pick a file, review rows, save. */
   StatementImport: undefined;
+  /** Settings: view and edit name plus financial information. */
+  Profile: undefined;
+  /** Settings: prove the current password, then set a new one. */
+  Password: undefined;
+  /** Settings: what is stored and exactly what reaches Gemini. */
+  Privacy: undefined;
+  /** Settings: manage or clear the whole chat history. */
+  ChatHistory: undefined;
   UiKit: undefined;
 };
 

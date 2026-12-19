@@ -72,3 +72,8 @@ export async function deleteChatConversation(
     method: "DELETE",
   });
 }
+
+/** Clears the whole history at once; the count says how many went. */
+export async function deleteAllChatConversations(): Promise<{ deleted: number }> {
+  return apiRequest("/api/chat/conversations", { method: "DELETE" });
+}

@@ -32,6 +32,33 @@ export async function fetchCurrentUser(): Promise<PublicUser> {
   return result.user;
 }
 
+/** Renames the account; the email stays the login identity. */
+export async function updateProfile(input: { name: string }): Promise<PublicUser> {
+  const result = await apiRequest<{ user: PublicUser }>("/api/auth/me", {
+    method: "PATCH",
+    body: input,
+  });
+  return result.user;
+}
+
+export async function changePassword(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<void> {
+  await apiRequest<{ changed: boolean }>("/api/auth/password", {
+    method: "POST",
+    body: input,
+  });
+}
+
+/** Irreversible: the server wipes the account and everything hanging off it. */
+export async function deleteAccount(input: { password: string }): Promise<void> {
+  await apiRequest<{ deleted: boolean }>("/api/auth/account", {
+    method: "DELETE",
+    body: input,
+  });
+}
+
 export async function signOut(): Promise<void> {
   await clearToken();
 }

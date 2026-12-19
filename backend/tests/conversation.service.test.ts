@@ -8,6 +8,7 @@ vi.mock("../src/lib/prisma.js", async () => {
 import { db, resetDb } from "./helpers/mock-db.js";
 import {
   appendMessage,
+  deleteAllConversations,
   deleteConversation,
   listConversations,
   loadConversation,
@@ -100,5 +101,32 @@ describe("deleteConversation", () => {
 
     expect(await deleteConversation("user-a", theirs.id)).toBe(false);
     expect(db.conversation).toHaveLength(1);
+  });
+});
+
+describe("deleteAllConversations", () => {
+  it("clears every conversation and message the caller owns", async () => {
+    const first = await startConversation("user-a", "First");
+    const second = await startConversation("user-a", "Second");
+    await appendMessage(first.id, "USER", "Hi");
+    await appendMessage(second.id, "USER", "Hello");
+
+    expect(await deleteAllConversations("user-a")).toBe(2);
+    expect(db.conversation).toHaveLength(0);
+    expect(db.message).toHaveLength(0);
+  });
+
+  it("leaves other users' histories untouched", async () => {
+    await startConversation("user-a", "Mine");
+    const theirs = await startConversation("user-b", "Theirs");
+    await appendMessage(theirs.id, "USER", "Keep this");
+
+    expect(await deleteAllConversations("user-a")).toBe(1);
+    expect(db.conversation).toHaveLength(1);
+    expect(db.message).toHaveLength(1);
+  });
+
+  it("answers zero when there was nothing to delete", async () => {
+    expect(await deleteAllConversations("user-a")).toBe(0);
   });
 });

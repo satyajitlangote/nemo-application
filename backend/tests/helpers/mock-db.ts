@@ -6,6 +6,7 @@ type Row = Record<string, unknown> & { id: string; userId?: string };
 type Where = Record<string, unknown> | undefined;
 
 export type Db = {
+  user: Row[];
   transaction: Row[];
   incomeSource: Row[];
   financialProfile: Row[];
@@ -17,6 +18,7 @@ export type Db = {
 };
 
 export const db: Db = {
+  user: [],
   transaction: [],
   incomeSource: [],
   financialProfile: [],
@@ -138,10 +140,17 @@ function makeModel(table: Row[], defaults: Partial<Row> = {}) {
       table.push(...keep);
       return { count };
     },
+    delete: async ({ where }: { where: Where }) => {
+      const index = table.findIndex((candidate) => matches(candidate, where));
+      if (index < 0) throw new Error("Record not found");
+      const [row] = table.splice(index, 1);
+      return { ...row };
+    },
   };
 }
 
 const models = {
+  user: makeModel(db.user),
   transaction: makeModel(db.transaction, { status: "CONFIRMED" }),
   incomeSource: makeModel(db.incomeSource),
   financialProfile: makeModel(db.financialProfile),

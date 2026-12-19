@@ -4,6 +4,7 @@ import { Button } from "../components/Button";
 import { BlueHeader } from "../components/BlueHeader";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
+import { DeleteAccountRow } from "../components/settings/DeleteAccountRow";
 import { NotificationSettingsCard } from "../components/settings/NotificationSettingsCard";
 import { useAuth } from "../hooks/useAuth";
 import { useOnboarding } from "../hooks/onboarding-context";
@@ -34,6 +35,26 @@ export function SettingsScreen({ navigation }: Props) {
         </Card>
 
         <Card style={styles.rows}>
+          <SettingRow
+            icon="person-outline"
+            label="Profile"
+            onPress={() => navigation.navigate("Profile")}
+          />
+          <SettingRow
+            icon="chatbubbles-outline"
+            label="Chat history"
+            onPress={() => navigation.navigate("ChatHistory")}
+          />
+          <SettingRow
+            icon="lock-closed-outline"
+            label="Change password"
+            onPress={() => navigation.navigate("Password")}
+          />
+          <SettingRow
+            icon="shield-checkmark-outline"
+            label="Privacy & data"
+            onPress={() => navigation.navigate("Privacy")}
+          />
           <SettingRow icon="list-outline" label="Review your setup" onPress={reopen} />
           <SettingRow icon="cash-outline" label="Currency" value="INR" />
           <SettingRow
@@ -44,6 +65,8 @@ export function SettingsScreen({ navigation }: Props) {
         </Card>
 
         <NotificationSettingsCard />
+
+        <DeleteAccountRow />
 
         <Button label="Sign out" variant="danger" onPress={confirmSignOut} />
       </View>
