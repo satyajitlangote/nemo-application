@@ -9,7 +9,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://nemo-api.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://array-indicate-lesser-courts.trycloudflare.com"
       }
     }
   }
