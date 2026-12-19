@@ -10,7 +10,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import LinearGradient from "react-native-linear-gradient";
+// import { LinearGradient } from "expo-linear-gradient";
+import { LinearGradient } from "expo-linear-gradient";
 import { colors, fontFamilies, fontSizes, radius, shadows, spacing } from "../theme/theme";
 
 /** Shown while fonts load and the stored session is checked on launch. */
