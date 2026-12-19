@@ -24,6 +24,11 @@ export type MonthSummary = {
 
 const PAINTE_PER_RUPEE = 100;
 
+// The largest rupee amount any form may send: 21,474,836 rupees is
+// 2,147,483,600 paise, just inside the signed 32-bit paise column. Above
+// that the database write fails instead of the form rejecting the input.
+export const MAX_MONEY_RUPEES = 21_474_836;
+
 /** Converts a rupee amount typed by a user into whole paise. */
 export function rupeesToPaise(rupees: number): number {
   return Math.round(rupees * PAINTE_PER_RUPEE);

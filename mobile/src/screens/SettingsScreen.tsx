@@ -5,7 +5,9 @@ import { BlueHeader } from "../components/BlueHeader";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
 import { DeleteAccountRow } from "../components/settings/DeleteAccountRow";
+import { LoadSampleDataRow } from "../components/settings/LoadSampleDataRow";
 import { NotificationSettingsCard } from "../components/settings/NotificationSettingsCard";
+import { isDemoAccount } from "../services/demo";
 import { useAuth } from "../hooks/useAuth";
 import { useOnboarding } from "../hooks/onboarding-context";
 import { TabScreenProps } from "../navigation/types";
@@ -65,6 +67,8 @@ export function SettingsScreen({ navigation }: Props) {
         </Card>
 
         <NotificationSettingsCard />
+
+        {isDemoAccount(user?.email) ? <LoadSampleDataRow /> : null}
 
         <DeleteAccountRow />
 

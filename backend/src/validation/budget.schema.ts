@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EXPENSE_CATEGORIES } from "./transaction.schema.js";
+import { MAX_MONEY_RUPEES } from "../services/money.service.js";
 
 // Budgets exist only for the fixed expense categories, and a zero limit is
 // legal: it means "spend nothing in this category this month".
@@ -11,7 +12,7 @@ const budgetCategory = z.enum(EXPENSE_CATEGORIES, {
 const limitRupees = z
   .number({ required_error: "Enter a limit", invalid_type_error: "Enter a limit" })
   .min(0, "Enter zero or more")
-  .max(100_000_000, "That looks too large");
+  .max(MAX_MONEY_RUPEES, "That looks too large");
 
 const monthField = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use a month like 2026-12");
 

@@ -15,6 +15,7 @@ export type Db = {
   savingsContribution: Row[];
   conversation: Row[];
   message: Row[];
+  bankStatement: Row[];
 };
 
 export const db: Db = {
@@ -27,6 +28,7 @@ export const db: Db = {
   savingsContribution: [],
   conversation: [],
   message: [],
+  bankStatement: [],
 };
 
 export function resetDb(): void {
@@ -159,6 +161,7 @@ const models = {
   savingsContribution: makeModel(db.savingsContribution),
   conversation: makeModel(db.conversation),
   message: makeModel(db.message),
+  bankStatement: makeModel(db.bankStatement),
 };
 
 type PrismaMock = typeof models & {

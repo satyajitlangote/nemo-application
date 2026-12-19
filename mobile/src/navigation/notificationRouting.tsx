@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { createNavigationContainerRef } from "@react-navigation/native";
 import * as Notifications from "expo-notifications";
 import { useEffect } from "react";
@@ -40,10 +41,19 @@ export function applyPendingNotificationRoute(): void {
 
 /**
  * Opens the screen a tapped notification points at, whether the tap happened
- * while the app was running or is what launched it from a closed state.
- * The response is cleared once decided so the same tap never fires twice.
+ * while the app was running or is what launches it from a closed state.
+ * Web has no notification responses (the emitter throws there), so the
+ * watcher only renders on native - rendering a child conditionally is safe,
+ * calling the hook conditionally would not be.
  */
-export function useNotificationRouting(phase: RoutingPhase): void {
+export function NotificationRouting({ phase }: { phase: RoutingPhase }) {
+  if (Platform.OS === "web") {
+    return null;
+  }
+  return <NativeNotificationRouting phase={phase} />;
+}
+
+function NativeNotificationRouting({ phase }: { phase: RoutingPhase }) {
   const lastResponse = Notifications.useLastNotificationResponse();
 
   useEffect(() => {
@@ -56,4 +66,6 @@ export function useNotificationRouting(phase: RoutingPhase): void {
       openRoute(route);
     }
   }, [lastResponse, phase]);
+
+  return null;
 }

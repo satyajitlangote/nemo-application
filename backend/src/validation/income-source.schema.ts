@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IncomeFrequency } from "../services/money.service.js";
+import { MAX_MONEY_RUPEES, IncomeFrequency } from "../services/money.service.js";
 
 const FREQUENCIES = ["WEEKLY", "FORTNIGHTLY", "MONTHLY", "YEARLY"] as const satisfies readonly IncomeFrequency[];
 
@@ -7,7 +7,7 @@ const FREQUENCIES = ["WEEKLY", "FORTNIGHTLY", "MONTHLY", "YEARLY"] as const sati
 const moneyRupees = z
   .number({ required_error: "Enter an amount", invalid_type_error: "Enter an amount" })
   .positive("Enter an amount greater than zero")
-  .max(100_000_000, "That looks too large");
+  .max(MAX_MONEY_RUPEES, "That looks too large");
 
 const nameField = z
   .string({ required_error: "Name the source" })

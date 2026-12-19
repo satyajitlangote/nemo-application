@@ -6,6 +6,7 @@ import { aiContextRouter } from "./routes/ai-context.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { budgetsRouter } from "./routes/budget.routes.js";
 import { chatRouter } from "./routes/chat.routes.js";
+import { demoRouter } from "./routes/demo.routes.js";
 import { goalsRouter } from "./routes/goal.routes.js";
 import { incomeSourcesRouter } from "./routes/income-sources.routes.js";
 import { onboardingRouter } from "./routes/onboarding.routes.js";
@@ -38,6 +39,7 @@ export function createApp() {
   app.use("/api/goals", goalsRouter);
   app.use("/api/statements", statementRouter);
   app.use("/api/chat", chatRouter);
+  app.use("/api/demo", demoRouter);
   // Mounted at /api so the summary path is /summary.
   app.use("/api", summaryRouter);
   app.use("/api/ai", aiContextRouter);

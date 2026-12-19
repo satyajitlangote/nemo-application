@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_MONEY_RUPEES } from "../services/money.service.js";
 
 export const SECTION_KEYS = [
   "personal",
@@ -67,7 +68,7 @@ const CHALLENGES = [
 const moneyRupees = z
   .number({ required_error: "Enter an amount", invalid_type_error: "Enter an amount" })
   .min(0, "Enter 0 or more")
-  .max(100_000_000, "That looks too large")
+  .max(MAX_MONEY_RUPEES, "That looks too large")
   .nullable()
   .optional();
 

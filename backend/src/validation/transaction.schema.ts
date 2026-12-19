@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_MONEY_RUPEES } from "../services/money.service.js";
 
 // The fixed expense categories, matching the app's list one-to-one. The
 // server never trusts a category name the client made up.
@@ -30,11 +31,12 @@ export const isoDate = z
     return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
   }, "That date does not exist");
 
-// Money arrives in rupees; only money.service turns it into paise.
+// Money arrives in rupees; only money.service turns it into paise, and its
+// MAX_MONEY_RUPEES keeps whole paise inside the signed 32-bit column.
 export const moneyRupees = z
   .number({ required_error: "Enter an amount", invalid_type_error: "Enter an amount" })
   .positive("Enter an amount greater than zero")
-  .max(100_000_000, "That looks too large");
+  .max(MAX_MONEY_RUPEES, "That looks too large");
 
 export const descriptionField = z
   .string()

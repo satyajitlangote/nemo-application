@@ -10,9 +10,9 @@ import { AuthStack } from "./AuthStack";
 import { OnboardingStack } from "./OnboardingStack";
 import {
   RoutingPhase,
+  NotificationRouting,
   applyPendingNotificationRoute,
   navigationRef,
-  useNotificationRouting,
 } from "./notificationRouting";
 
 const navigationTheme: Theme = {
@@ -54,7 +54,7 @@ export function RootNavigator() {
   const { status: onboardingStatus, completedAt, reviewing } = useOnboarding();
 
   const needsOnboarding = status === "signedIn" && (completedAt === null || reviewing);
-  useNotificationRouting(routingPhase(status, onboardingStatus, needsOnboarding));
+  const phase = routingPhase(status, onboardingStatus, needsOnboarding);
 
   if (status === "checking" || (status === "signedIn" && onboardingStatus === "loading")) {
     return <AnimatedSplash />;
@@ -69,12 +69,23 @@ export function RootNavigator() {
   }
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      theme={navigationTheme}
-      onReady={applyPendingNotificationRoute}
-    >
-      {status === "signedIn" ? needsOnboarding ? <OnboardingStack /> : <AppStack /> : <AuthStack />}
-    </NavigationContainer>
+    <>
+      <NavigationContainer
+        ref={navigationRef}
+        theme={navigationTheme}
+        onReady={applyPendingNotificationRoute}
+      >
+        {status === "signedIn" ? (
+          needsOnboarding ? (
+            <OnboardingStack />
+          ) : (
+            <AppStack />
+          )
+        ) : (
+          <AuthStack />
+        )}
+      </NavigationContainer>
+      <NotificationRouting phase={phase} />
+    </>
   );
 }
