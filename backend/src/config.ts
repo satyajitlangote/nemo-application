@@ -9,7 +9,9 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16, "JWT_SECRET must be at least 16 characters"),
   PORT: z.coerce.number().default(4000),
   GEMINI_API_KEY: z.string().default(""),
-  GEMINI_MODEL: z.string().default("gemini-3.8-flash"),
+  // 3.8/3.7 flash answer 503 "high demand" or hang on the free tier; the
+  // 3.1 flash-lite build responds reliably, so it is the default.
+  GEMINI_MODEL: z.string().default("gemini-3.1-flash-lite"),
 });
 
 const parsed = envSchema.safeParse(process.env);
