@@ -9,7 +9,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://jeans-cork-institution-batman.trycloudflare.com"
+        "EXPO_PUBLIC_API_URL": "https://final-brand-indianapolis-attempted.trycloudflare.com"
       }
     }
   }
